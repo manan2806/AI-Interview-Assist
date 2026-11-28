@@ -82,18 +82,24 @@
 }
 
 .admin-activity-page .admin-filter-button {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 112px;
     min-height: 43px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 0 15px;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
     border: 1px solid #dce1eb;
     border-radius: 9px;
     background: #ffffff;
     color: #39445a;
+    font-family: Arial, Helvetica, sans-serif;
     font-size: 13px;
     font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
     cursor: pointer;
     transition: 0.2s ease;
 }
@@ -560,6 +566,91 @@
 }
 
 /* ==========================================
+   ACTIVITY LOG DELETE CONTROLS
+========================================== */
+.admin-activity-page .activity-log-delete-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 22px 18px;
+}
+
+.admin-activity-page .activity-log-delete-toolbar button {
+    min-height: 38px;
+    padding: 0 13px;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.admin-activity-page .activity-log-delete-toolbar button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.admin-activity-page .activity-delete-selected-btn {
+    background: #e58b28;
+}
+
+.admin-activity-page .activity-delete-selected-btn:hover:not(:disabled) {
+    background: #c87516;
+}
+
+.admin-activity-page .activity-delete-old-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.admin-activity-page .activity-delete-old-group select {
+    height: 38px;
+    padding: 0 9px;
+    border: 1px solid #dce1eb;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #273248;
+    font-size: 12px;
+    outline: none;
+}
+
+.admin-activity-page .activity-delete-old-btn {
+    background: #d6a326;
+}
+
+.admin-activity-page .activity-delete-old-btn:hover:not(:disabled) {
+    background: #b88913;
+}
+
+.admin-activity-page .activity-delete-all-btn {
+    background: #dc3545;
+}
+
+.admin-activity-page .activity-delete-all-btn:hover:not(:disabled) {
+    background: #bd2534;
+}
+
+.admin-activity-page .activity-checkbox-column {
+    width: 45px;
+    min-width: 45px;
+    text-align: center !important;
+}
+
+.admin-activity-page .activity-checkbox-column input {
+    width: 16px;
+    height: 16px;
+    accent-color: #6254d9;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+
+/* ==========================================
    DARK THEME
 ========================================== */
 [data-theme="dark"] .admin-activity-page {
@@ -799,6 +890,17 @@
     color: #ffffff;
 }
 
+/* DETELE BUTTON */
+[data-theme="dark"] .admin-activity-page .activity-delete-old-group select {
+    border-color: #4b5563;
+    background: #283548;
+    color: #f1f5f9;
+}
+
+[data-theme="dark"] .admin-activity-page .activity-checkbox-column input {
+    accent-color: #a99cff;
+}
+
 /* ==========================================
    RESPONSIVE DESIGN - TABLET
 ========================================== */
@@ -892,23 +994,32 @@
         font-size: 13px;
     }
 
-    /* FILTER */
-    .admin-activity-page .admin-filter-wrapper {
-        grid-column: 1;
-        grid-row: 3;
+    /* FILTER + DELETE BUTTONS */
+    .admin-activity-page .admin-filter-wrapper,
+    .admin-activity-page .activity-delete-wrapper {
+        width: 160px;
+        min-width: 140px;
+        flex: 0 0 140px;
+    }
+
+    .admin-activity-page .admin-filter-wrapper .admin-filter-button,
+    .admin-activity-page .activity-delete-wrapper .admin-filter-button {
         width: 100%;
-        min-width: 0;
+        min-width: 100%;
+        box-sizing: border-box;
     }
 
     .admin-activity-page .admin-filter-button {
         width: 100%;
+        min-width: 0;
+        height: 42px;
         min-height: 42px;
         padding: 0 9px;
-        gap: 5px;
+        justify-content: space-between;
         font-size: 12px;
     }
 
-    .admin-activity-page .admin-filter-dropdown {
+    .admin-activity-page .activity-delete-dropdown {
         position: fixed;
         top: 50%;
         left: 50%;
@@ -924,8 +1035,8 @@
 
     /* REFRESH */
     .admin-activity-page .admin-interviews-refresh-btn {
-        grid-column: 2;
-        grid-row: 3;
+        grid-column: 1 / -1;
+        grid-row: 4;
         width: 100%;
         min-width: 0;
         min-height: 42px;
@@ -1130,6 +1241,40 @@
         margin: 12px;
         font-size: 12px;
     }
+
+    /* DELETE DROPDOWN CONTENT */
+    .admin-activity-page .activity-delete-option {
+        padding: 13px 0;
+    }
+
+    .admin-activity-page .activity-delete-option h4 {
+        font-size: 13px;
+    }
+
+    .admin-activity-page .activity-delete-option p {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .admin-activity-page .activity-delete-action {
+        min-height: 40px;
+        font-size: 12px;
+    }
+
+    .admin-activity-page .activity-delete-old-actions {
+        width: 100%;
+        gap: 7px;
+    }
+
+    .admin-activity-page .activity-delete-old-actions select {
+        min-width: 0;
+        height: 40px;
+        font-size: 11px;
+    }
+
+    .admin-activity-page .activity-delete-old-actions .activity-delete-action {
+        min-width: 90px;
+    }
 }
 
 /* ==========================================
@@ -1207,4 +1352,107 @@
     .admin-activity-page .activity-table-description {
         max-width: calc(100% - 92px);
     }
+}
+
+/* DELETE LOGS DROPDOWN */
+.admin-activity-page .activity-delete-wrapper {
+    position: relative;
+}
+
+.admin-activity-page .activity-delete-dropdown {
+    width: 340px;
+    max-width: calc(100vw - 30px);
+    z-index: 1000;
+}
+
+.admin-activity-page .activity-delete-option {
+    padding: 14px 0;
+    border-bottom: 1px solid #e8eaf0;
+}
+
+.admin-activity-page .activity-delete-option:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.admin-activity-page .activity-delete-option h4 {
+    margin: 0 0 5px;
+    color: #263248;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.admin-activity-page .activity-delete-option p {
+    margin: 0 0 11px;
+    color: #778196;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.admin-activity-page .activity-delete-action {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 7px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.admin-activity-page .activity-delete-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.admin-activity-page .activity-delete-action.selected {
+    background: #e58b28;
+}
+
+.admin-activity-page .activity-delete-action.old {
+    background: #d6a326;
+}
+
+.admin-activity-page .activity-delete-action.all {
+    background: #dc3545;
+}
+
+.admin-activity-page .activity-delete-old-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.admin-activity-page .activity-delete-old-actions select {
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+    border: 1px solid #dce1eb;
+    border-radius: 7px;
+    background: #fff;
+    color: #273248;
+    font-size: 11px;
+}
+
+.admin-activity-page .activity-delete-old-actions .activity-delete-action {
+    width: auto;
+    min-width: 95px;
+}
+
+[data-theme="dark"] .admin-activity-page .activity-delete-option {
+    border-color: #46546a;
+}
+
+[data-theme="dark"] .admin-activity-page .activity-delete-option h4 {
+    color: #f3f4f6;
+}
+
+[data-theme="dark"] .admin-activity-page .activity-delete-option p {
+    color: #aeb9ca;
+}
+
+[data-theme="dark"] .admin-activity-page .activity-delete-old-actions select {
+    border-color: #4b5563;
+    background: #1f2937;
+    color: #f1f5f9;
 }

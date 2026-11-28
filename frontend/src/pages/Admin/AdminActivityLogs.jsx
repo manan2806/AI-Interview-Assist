@@ -50,6 +50,7 @@ function AdminActivityLogs() {
     const [error, setError] = useState("");
     const [search, setSearch] = useState("");
     const [filterMenuOpen, setFilterMenuOpen] = useState(false);
+    const [deleteMenuOpen, setDeleteMenuOpen] = useState(false);
     const [filters, setFilters] = useState(DEFAULT_FILTERS);
     const [filterOptions, setFilterOptions] = useState({
         actions: [],
@@ -61,6 +62,9 @@ function AdminActivityLogs() {
     const [total, setTotal] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
     const [overallTotal, setOverallTotal] = useState(0);
+    const [selectedLogIds, setSelectedLogIds] = useState([]);
+    const [deleting, setDeleting] = useState(false);
+    const [oldLogDays, setOldLogDays] = useState(90);
 
     const fetchFilterOptions = useCallback(async () => {
         try {
@@ -137,9 +141,16 @@ function AdminActivityLogs() {
             if (!event.target.closest(".admin-filter-wrapper")) {
                 setFilterMenuOpen(false);
             }
+
+            if (!event.target.closest(".activity-delete-wrapper")) {
+                setDeleteMenuOpen(false);
+            }
         }
         function handleEscape(event) {
-            if (event.key === "Escape") setFilterMenuOpen(false);
+            if (event.key === "Escape") {
+                setFilterMenuOpen(false);
+                setDeleteMenuOpen(false);
+            }
         }
         document.addEventListener("mousedown", handleOutsideClick);
         document.addEventListener("keydown", handleEscape);
@@ -189,6 +200,127 @@ function AdminActivityLogs() {
     const handleFilterChange = (key, value) => {
         updateFilter(key, value);
         setPage(1);
+    };
+
+
+    const handleSelectLog = (logId) => {
+        setSelectedLogIds((previous) =>
+            previous.includes(logId)
+                ? previous.filter((id) => id !== logId)
+                : [...previous, logId]
+        );
+    };
+
+    const handleSelectAllLogs = (checked) => {
+        const currentPageIds = activities
+            .map((activity) => activity.log_id)
+            .filter(Boolean);
+
+        setSelectedLogIds((previous) => {
+            if (checked) {
+                return [...new Set([...previous, ...currentPageIds])];
+            }
+
+            return previous.filter((id) => !currentPageIds.includes(id));
+        });
+    };
+
+    const handleDeleteSelected = async () => {
+        if (selectedLogIds.length === 0) {
+            alert("Please select at least one activity log.");
+            return;
+        }
+
+        if (!window.confirm(
+            `Are you sure you want to permanently delete ${selectedLogIds.length} selected activity logs?`
+        )) return;
+
+        try {
+            setDeleting(true);
+
+            const response = await api.post(
+                "/api/admin/activity-logs/delete-selected",
+                { log_ids: selectedLogIds }
+            );
+
+            alert(response.data.message || "Selected logs deleted successfully.");
+
+            setSelectedLogIds([]);
+            await fetchActivities(true);
+            await fetchFilterOptions();
+
+        } catch (err) {
+            alert(
+                err?.response?.data?.message ||
+                "Unable to delete selected activity logs."
+            );
+        } finally {
+            setDeleting(false);
+        }
+    };
+
+    const handleDeleteOldLogs = async () => {
+        if (!window.confirm(
+            `Permanently delete all activity logs older than ${oldLogDays} days?`
+        )) return;
+
+        try {
+            setDeleting(true);
+
+            const response = await api.delete(
+                "/api/admin/activity-logs/delete-old",
+                { data: { days: Number(oldLogDays) } }
+            );
+
+            alert(response.data.message || "Old logs deleted successfully.");
+
+            setSelectedLogIds([]);
+            setPage(1);
+            await fetchActivities(true);
+            await fetchFilterOptions();
+
+        } catch (err) {
+            alert(
+                err?.response?.data?.message ||
+                "Unable to delete old activity logs."
+            );
+        } finally {
+            setDeleting(false);
+        }
+    };
+
+    const handleDeleteAllLogs = async () => {
+        if (!overallTotal) {
+            alert("There are no activity logs to delete.");
+            return;
+        }
+
+        if (!window.confirm(
+            `WARNING: This will permanently delete ALL ${overallTotal} activity logs. This action cannot be undone. Continue?`
+        )) return;
+
+        try {
+            setDeleting(true);
+
+            const response = await api.delete(
+                "/api/admin/activity-logs/delete-all"
+            );
+
+            alert(response.data.message || "All activity logs deleted successfully.");
+
+            setSelectedLogIds([]);
+            setPage(1);
+            await fetchActivities(true);
+            await fetchFilterOptions();
+
+        } catch (err) {
+            alert(
+                err?.response?.data?.message ||
+                "Unable to delete all activity logs."
+            );
+        } finally {
+            setDeleting(false);
+        }
     };
 
     return (
@@ -334,6 +466,105 @@ function AdminActivityLogs() {
                         </div>
                     )}
                 </div>
+
+                {/* DELETE LOGS DROPDOWN */}
+                <div className="admin-filter-wrapper activity-delete-wrapper">
+                    <button
+                        type="button"
+                        className={`admin-filter-button ${deleteMenuOpen ? "active" : ""}`}
+                        onClick={() => setDeleteMenuOpen((previous) => !previous)}
+                        aria-expanded={deleteMenuOpen}
+                        aria-haspopup="true"
+                        disabled={deleting}
+                    >
+                        <span>🗑 Delete Logs</span>
+                        <span className="admin-filter-chevron">
+                            {deleteMenuOpen ? "▲" : "▼"}
+                        </span>
+                    </button>
+
+                    {deleteMenuOpen && (
+                        <div className="admin-filter-dropdown activity-delete-dropdown">
+                            <div className="admin-filter-dropdown-header">
+                                <div>
+                                    <h3>Delete Activity Logs</h3>
+                                    <p>Manage and remove activity records</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="admin-filter-clear"
+                                    onClick={() => setDeleteMenuOpen(false)}
+                                >
+                                    Close
+                                </button>
+                            </div>
+                            <div className="activity-delete-option">
+                                <div>
+                                    <h4>Delete Selected</h4>
+                                    <p>Delete only the activity logs selected from the table.</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="activity-delete-action selected"
+                                    onClick={handleDeleteSelected}
+                                    disabled={deleting || selectedLogIds.length === 0}
+                                >
+                                    {deleting
+                                        ? "Processing..."
+                                        : `Delete Selected (${selectedLogIds.length})`}
+                                </button>
+                            </div>
+
+                            <div className="activity-delete-option">
+                                <div>
+                                    <h4>Delete Old Logs</h4>
+                                    <p>Remove logs older than your selected period.</p>
+                                </div>
+
+                                <div className="activity-delete-old-actions">
+                                    <select
+                                        value={oldLogDays}
+                                        onChange={(event) =>
+                                            setOldLogDays(Number(event.target.value))
+                                        }
+                                        disabled={deleting}
+                                        aria-label="Old log retention period"
+                                    >
+                                        <option value={30}>Older than 30 days</option>
+                                        <option value={60}>Older than 60 days</option>
+                                        <option value={90}>Older than 90 days</option>
+                                        <option value={180}>Older than 180 days</option>
+                                    </select>
+
+                                    <button
+                                        type="button"
+                                        className="activity-delete-action old"
+                                        onClick={handleDeleteOldLogs}
+                                        disabled={deleting}
+                                    >
+                                        Delete Old
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="activity-delete-option">
+                                <div>
+                                    <h4>Delete All Logs</h4>
+                                    <p>Permanently remove all activity records. This cannot be undone.</p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="activity-delete-action all"
+                                    onClick={handleDeleteAllLogs}
+                                    disabled={deleting || overallTotal === 0}
+                                >
+                                    Delete All Logs
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
                 <button
                     type="button"
                     className="admin-interviews-refresh-btn"
@@ -418,8 +649,26 @@ function AdminActivityLogs() {
                     <>
                         <div className="admin-interviews-table-scroll">
                             <table className="admin-interviews-table activity-logs-table">
+
                                 <thead>
                                     <tr>
+                                        <th className="activity-checkbox-column">
+                                            <input
+                                                type="checkbox"
+                                                checked={
+                                                    activities.length > 0 &&
+                                                    activities.every(
+                                                        (activity) =>
+                                                            activity.log_id &&
+                                                            selectedLogIds.includes(activity.log_id)
+                                                    )
+                                                }
+                                                onChange={(event) =>
+                                                    handleSelectAllLogs(event.target.checked)
+                                                }
+                                                aria-label="Select all activity logs on this page"
+                                            />
+                                        </th>
                                         <th>Log ID</th>
                                         <th>User Details</th>
                                         <th>Role</th>
@@ -431,7 +680,18 @@ function AdminActivityLogs() {
                                 </thead>
                                 <tbody>
                                     {sortedActivities.map((activity, index) => (
+
                                         <tr key={activity.log_id || `${activity.user_id}-${index}`}>
+                                            <td data-label="Select" className="activity-checkbox-column">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedLogIds.includes(activity.log_id)}
+                                                    onChange={() => handleSelectLog(activity.log_id)}
+                                                    disabled={!activity.log_id || deleting}
+                                                    aria-label={`Select activity log ${activity.log_id}`}
+                                                />
+                                            </td>
+
                                             <td data-label="Log ID">
                                                 <span className="admin-interviews-user-id">
                                                     {activity.log_id || "—"}

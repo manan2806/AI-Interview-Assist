@@ -87,8 +87,8 @@
 .splash-logo {
     position: relative;
     z-index: 1;
-    width: 100%;
-    height: 100%;
+    width: 320px;
+    height: 320px;
     object-fit: contain;
     filter: drop-shadow(0 12px 20px rgba(79, 70, 229, 0.12));
 }
@@ -125,6 +125,7 @@
 /* Loading */
 
 .splash-loading {
+    margin-top: 80px;
     width: 85%;
     max-width: 400px;
     margin-top: 48px;
@@ -226,7 +227,7 @@
     justify-content: center;
     flex-wrap: wrap;
     gap: 15px;
-    margin-top: 42px;
+    margin-top: 12px;
 }
 
 .splash-feature {
@@ -252,7 +253,7 @@
 /* Footer */
 
 .splash-footer {
-    margin-top: 45px;
+    margin-top: 2px;
 }
 
 .splash-footer p {
@@ -414,5 +415,61 @@
     .splash-container *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+    }
+}
+
+
+/* Splash Screen Layout Adjustment */
+
+.splash-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 35px;
+    padding-bottom: 25px;
+}
+
+/* Logo slightly upper */
+.splash-logo-wrapper {
+    margin-top: 0;
+    margin-bottom: 35px;
+}
+
+/* Remaining content slightly lower */
+.splash-brand {
+    margin-top: 15px;
+}
+
+.splash-loading {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 55px;
+}
+
+.splash-features {
+    margin-top: 45px;
+}
+
+.splash-footer {
+    margin-top: 45px;
+}
+
+@media (max-height: 700px) {
+    .splash-content {
+        padding-top: 15px;
+    }
+
+    .splash-logo-wrapper {
+        margin-bottom: 20px;
+    }
+
+    .splash-loading {
+        margin-top: 30px;
+    }
+
+    .splash-features,
+    .splash-footer {
+        margin-top: 25px;
     }
 }

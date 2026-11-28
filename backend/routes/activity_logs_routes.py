@@ -331,3 +331,149 @@ def admin_get_activity_log_filters(current_user):
             ),
             500,
         )
+
+
+# ==========================================
+# DELETE SELECTED ACTIVITY LOGS
+# ==========================================
+@activity_logs_bp.route("/api/admin/activity-logs/delete-selected", methods=["POST"])
+@admin_required
+def admin_delete_selected_activity_logs(current_user):
+    try:
+        if db is None:
+            return (
+                jsonify({"success": False, "message": "Database is not connected."}),
+                500,
+            )
+
+        data = request.get_json(silent=True) or {}
+        log_ids = data.get("log_ids", [])
+
+        if not isinstance(log_ids, list) or not log_ids:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": "Please select at least one activity log.",
+                    }
+                ),
+                400,
+            )
+
+        if len(log_ids) > 500:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": "You can delete up to 500 logs at a time.",
+                    }
+                ),
+                400,
+            )
+
+        if not all(isinstance(log_id, str) and log_id.strip() for log_id in log_ids):
+            return jsonify({"success": False, "message": "Invalid log IDs."}), 400
+
+        activity_collection = db["activity_logs"]
+        result = activity_collection.delete_many(
+            {"log_id": {"$in": list(set(log_ids))}}
+        )
+
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "message": f"{result.deleted_count} activity logs deleted successfully.",
+                    "deleted_count": result.deleted_count,
+                }
+            ),
+            200,
+        )
+
+    except Exception:
+        logging.exception("Delete selected activity logs API error")
+        return (
+            jsonify({"success": False, "message": "Unable to delete activity logs."}),
+            500,
+        )
+
+
+# ==========================================
+# DELETE OLD ACTIVITY LOGS
+# ==========================================
+@activity_logs_bp.route("/api/admin/activity-logs/delete-old", methods=["DELETE"])
+@admin_required
+def admin_delete_old_activity_logs(current_user):
+    try:
+        if db is None:
+            return (
+                jsonify({"success": False, "message": "Database is not connected."}),
+                500,
+            )
+        data = request.get_json(silent=True) or {}
+        days = data.get("days")
+        if (
+            isinstance(days, bool)
+            or not isinstance(days, int)
+            or days not in [30, 60, 90, 180]
+        ):
+            return (
+                jsonify(
+                    {"success": False, "message": "Days must be 30, 60, 90 or 180."}
+                ),
+                400,
+            )
+        cutoff_date = datetime.utcnow() - timedelta(days=days)
+        result = db["activity_logs"].delete_many({"created_at": {"$lt": cutoff_date}})
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "message": f"{result.deleted_count} old activity logs deleted successfully.",
+                    "deleted_count": result.deleted_count,
+                }
+            ),
+            200,
+        )
+
+    except Exception:
+        logging.exception("Delete old activity logs API error")
+        return (
+            jsonify(
+                {"success": False, "message": "Unable to delete old activity logs."}
+            ),
+            500,
+        )
+
+
+# ==========================================
+# DELETE ALL ACTIVITY LOGS
+# ==========================================
+@activity_logs_bp.route("/api/admin/activity-logs/delete-all", methods=["DELETE"])
+@admin_required
+def admin_delete_all_activity_logs(current_user):
+    try:
+        if db is None:
+            return (
+                jsonify({"success": False, "message": "Database is not connected."}),
+                500,
+            )
+        activity_collection = db["activity_logs"]
+        result = activity_collection.delete_many({})
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "message": f"All {result.deleted_count} activity logs deleted successfully.",
+                    "deleted_count": result.deleted_count,
+                }
+            ),
+            200,
+        )
+
+    except Exception:
+        logging.exception("Delete all activity logs API error")
+        return (
+            jsonify({"success": False, "message": "Unable to delete activity logs."}),
+            500,
+        )
