@@ -733,23 +733,6 @@ function AdminActivityLogsScreen() {
                                 onChangeText={handleSearchChange}
                             />
 
-                            <View style={styles.selectionToolbar}>
-                                <Text style={[styles.selectionCount, { color: colors.muted }]}>
-                                    {selectedLogIds.length} Logs Selected
-                                </Text>
-
-                                <TouchableOpacity onPress={toggleSelectAll}>
-                                    <Text style={[styles.selectAllText, { color: colors.primary }]}>
-                                        {activities.length > 0 &&
-                                            activities.every((item) =>
-                                                selectedLogIds.includes(item.log_id || "")
-                                            )
-                                            ? "Deselect All"
-                                            : "Select All"}
-                                    </Text>
-                                </TouchableOpacity>
-                            </View>
-
                             <View style={styles.toolbarRow}>
                                 <TouchableOpacity
                                     style={[
@@ -774,15 +757,14 @@ function AdminActivityLogsScreen() {
                                         {
                                             backgroundColor: colors.header,
                                             borderColor: "#DC3545",
-                                            borderWidth: 1,
                                         },
                                     ]}
                                     onPress={() => setShowDeleteMenu(true)}
                                     disabled={deleting}
                                     activeOpacity={0.8}
                                 >
-                                    <Text style={[styles.toolbarButtonText, { color: "#DC3545" }]}>
-                                        🗑 Delete Logs ▼
+                                    <Text style={[styles.toolbarButtonText, { color: colors.primary }]}>
+                                        Delete Logs ▼
                                     </Text>
                                 </TouchableOpacity>
 
@@ -814,9 +796,22 @@ function AdminActivityLogsScreen() {
                                 },
                             ]}
                         >
-                            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                                All Activity Logs
-                            </Text>
+                            <View style={styles.activityTitleRow}>
+                                <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                                    All Activity Logs
+                                </Text>
+
+                                <TouchableOpacity onPress={toggleSelectAll}>
+                                    <Text style={[styles.selectAllText, { color: colors.primary }]}>
+                                        {activities.length > 0 &&
+                                            activities.every((item) =>
+                                                selectedLogIds.includes(item.log_id || "")
+                                            )
+                                            ? "Deselect All Log"
+                                            : "Select All Log"}
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
 
                             <Text style={[styles.subtitle, { color: colors.muted }]}>
                                 Showing {startItem}-{endItem} of {total} activities
@@ -1439,6 +1434,12 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 14,
         marginBottom: 14,
+    },
+    activityTitleRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        marginBottom: 5,
     },
     sectionTitle: {
         fontSize: 17,
