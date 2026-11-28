@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
     ActivityIndicator,
+    Alert,
     FlatList,
     Modal,
     RefreshControl,
@@ -129,6 +130,10 @@ function AdminActivityLogsScreen() {
     const [error, setError] = useState("");
     const [search, setSearch] = useState("");
     const [showFilters, setShowFilters] = useState(false);
+    const [showDeleteMenu, setShowDeleteMenu] = useState(false);
+    const [selectedLogIds, setSelectedLogIds] = useState<string[]>([]);
+    const [deleting, setDeleting] = useState(false);
+    const [oldLogDays, setOldLogDays] = useState(90);
 
     const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
@@ -193,6 +198,13 @@ function AdminActivityLogsScreen() {
             const data = response.data;
 
             setActivities(data.activities || []);
+            const currentIds = (data.activities || [])
+                .map((item: Activity) => item.log_id)
+                .filter(Boolean);
+
+            setSelectedLogIds((previous) =>
+                previous.filter((id) => currentIds.includes(id as string))
+            );
             setTotal(data.total || 0);
             setOverallTotal(data.overall_total || 0);
             setTotalPages(data.total_pages || 1);
@@ -230,11 +242,206 @@ function AdminActivityLogsScreen() {
         setFilters({ ...DEFAULT_FILTERS });
         setSearch("");
         setPage(1);
+        setSelectedLogIds([]);
     };
 
     const handleSearchChange = (value: string) => {
         setSearch(value);
         setPage(1);
+    };
+
+    const toggleLogSelection = (logId?: string) => {
+        if (!logId) return;
+        setSelectedLogIds((previous) =>
+            previous.includes(logId)
+                ? previous.filter((id) => id !== logId)
+                : [...previous, logId]
+        );
+    };
+
+    const toggleSelectAll = () => {
+        const currentPageIds = activities
+            .map((item) => item.log_id)
+            .filter((id): id is string => Boolean(id));
+
+        const allSelected =
+            currentPageIds.length > 0 &&
+            currentPageIds.every((id) => selectedLogIds.includes(id));
+
+        if (allSelected) {
+            setSelectedLogIds((previous) =>
+                previous.filter((id) => !currentPageIds.includes(id))
+            );
+        } else {
+            setSelectedLogIds((previous) =>
+                Array.from(new Set([...previous, ...currentPageIds]))
+            );
+        }
+    };
+
+    const handleDeleteSelected = () => {
+        if (selectedLogIds.length === 0) {
+            Alert.alert("No Logs Selected", "Please select logs to delete.");
+            return;
+        }
+
+        Alert.alert(
+            "Delete Selected Logs",
+            `Are you sure you want to permanently delete ${selectedLogIds.length} selected logs?`,
+            [
+                {
+                    text: "Cancel",
+                    style: "cancel",
+                },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: async () => {
+                        try {
+                            setDeleting(true);
+
+                            const response = await api.post(
+                                "/api/admin/activity-logs/delete-selected",
+                                { log_ids: selectedLogIds }
+                            );
+
+                            if (response.data?.success) {
+                                Alert.alert(
+                                    "Success",
+                                    response.data.message || "Selected logs deleted successfully."
+                                );
+
+                                setSelectedLogIds([]);
+                                setShowDeleteMenu(false);
+                                fetchActivities(true);
+                                fetchFilterOptions();
+                            } else {
+                                Alert.alert(
+                                    "Error",
+                                    response.data?.message || "Unable to delete selected logs."
+                                );
+                            }
+                        } catch (err: any) {
+                            Alert.alert(
+                                "Error",
+                                err?.response?.data?.message || "Unable to delete selected logs."
+                            );
+                        } finally {
+                            setDeleting(false);
+                        }
+                    },
+                },
+            ]
+        );
+    };
+
+    const handleDeleteOldLogs = () => {
+        Alert.alert(
+            "Delete Old Logs",
+            `Are you sure you want to permanently delete logs older than ${oldLogDays} days?`,
+            [
+                {
+                    text: "Cancel",
+                    style: "cancel",
+                },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: async () => {
+                        try {
+                            setDeleting(true);
+
+                            const response = await api.delete(
+                                "/api/admin/activity-logs/delete-old",
+                                {
+                                    data: { days: Number(oldLogDays) },
+                                }
+                            );
+
+                            if (response.data?.success) {
+                                Alert.alert(
+                                    "Success",
+                                    response.data.message || "Old logs deleted successfully."
+                                );
+
+                                setSelectedLogIds([]);
+                                setShowDeleteMenu(false);
+                                fetchActivities(true);
+                                fetchFilterOptions();
+                            } else {
+                                Alert.alert(
+                                    "Error",
+                                    response.data?.message || "Unable to delete old logs."
+                                );
+                            }
+                        } catch (err: any) {
+                            Alert.alert(
+                                "Error",
+                                err?.response?.data?.message || "Unable to delete old logs."
+                            );
+                        } finally {
+                            setDeleting(false);
+                        }
+                    },
+                },
+            ]
+        );
+    };
+
+    const handleDeleteAllLogs = () => {
+        if (overallTotal === 0) {
+            Alert.alert("No Logs", "There are no activity logs to delete.");
+            return;
+        }
+
+        Alert.alert(
+            "Delete All Activity Logs",
+            "Are you sure you want to permanently delete ALL activity logs? This action cannot be undone.",
+            [
+                {
+                    text: "Cancel",
+                    style: "cancel",
+                },
+                {
+                    text: "Delete All",
+                    style: "destructive",
+                    onPress: async () => {
+                        try {
+                            setDeleting(true);
+
+                            const response = await api.delete(
+                                "/api/admin/activity-logs/delete-all"
+                            );
+
+                            if (response.data?.success) {
+                                Alert.alert(
+                                    "Success",
+                                    response.data.message || "All activity logs deleted successfully."
+                                );
+
+                                setSelectedLogIds([]);
+                                setShowDeleteMenu(false);
+                                setPage(1);
+                                fetchActivities(true);
+                                fetchFilterOptions();
+                            } else {
+                                Alert.alert(
+                                    "Error",
+                                    response.data?.message || "Unable to delete all logs."
+                                );
+                            }
+                        } catch (err: any) {
+                            Alert.alert(
+                                "Error",
+                                err?.response?.data?.message || "Unable to delete all logs."
+                            );
+                        } finally {
+                            setDeleting(false);
+                        }
+                    },
+                },
+            ]
+        );
     };
 
     const activeFilterCount = [
@@ -295,6 +502,32 @@ function AdminActivityLogsScreen() {
                     },
                 ]}
             >
+                <TouchableOpacity
+                    style={styles.selectionRow}
+                    onPress={() => toggleLogSelection(item.log_id)}
+                    activeOpacity={0.7}
+                >
+                    <View
+                        style={[
+                            styles.selectionCheckbox,
+                            {
+                                borderColor: colors.primary,
+                                backgroundColor: selectedLogIds.includes(item.log_id || "")
+                                    ? colors.primary
+                                    : "transparent",
+                            },
+                        ]}
+                    >
+                        {selectedLogIds.includes(item.log_id || "") && (
+                            <Text style={styles.selectionCheckmark}>✓</Text>
+                        )}
+                    </View>
+
+                    <Text style={[styles.selectionText, { color: colors.muted }]}>
+                        Select Log
+                    </Text>
+                </TouchableOpacity>
+
                 <View style={styles.cardTop}>
                     <View style={{ flex: 1 }}>
                         <Text style={[styles.cardLabel, { color: colors.muted }]}>
@@ -500,6 +733,23 @@ function AdminActivityLogsScreen() {
                                 onChangeText={handleSearchChange}
                             />
 
+                            <View style={styles.selectionToolbar}>
+                                <Text style={[styles.selectionCount, { color: colors.muted }]}>
+                                    {selectedLogIds.length} Logs Selected
+                                </Text>
+
+                                <TouchableOpacity onPress={toggleSelectAll}>
+                                    <Text style={[styles.selectAllText, { color: colors.primary }]}>
+                                        {activities.length > 0 &&
+                                            activities.every((item) =>
+                                                selectedLogIds.includes(item.log_id || "")
+                                            )
+                                            ? "Deselect All"
+                                            : "Select All"}
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
+
                             <View style={styles.toolbarRow}>
                                 <TouchableOpacity
                                     style={[
@@ -515,6 +765,24 @@ function AdminActivityLogsScreen() {
                                 >
                                     <Text style={[styles.toolbarButtonText, { color: colors.primary }]}>
                                         ☷ Filters {activeFilterCount > 0 ? "•" : ""} ▼
+                                    </Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={[
+                                        styles.toolbarButton,
+                                        {
+                                            backgroundColor: colors.header,
+                                            borderColor: "#DC3545",
+                                            borderWidth: 1,
+                                        },
+                                    ]}
+                                    onPress={() => setShowDeleteMenu(true)}
+                                    disabled={deleting}
+                                    activeOpacity={0.8}
+                                >
+                                    <Text style={[styles.toolbarButtonText, { color: "#DC3545" }]}>
+                                        🗑 Delete Logs ▼
                                     </Text>
                                 </TouchableOpacity>
 
@@ -814,6 +1082,128 @@ function AdminActivityLogsScreen() {
                 </View>
             </Modal>
 
+            <Modal
+                visible={showDeleteMenu}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setShowDeleteMenu(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={[styles.filterModal, { backgroundColor: colors.card }]}>
+
+                        <View style={styles.modalHeader}>
+                            <View>
+                                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                                    Delete Activity Logs
+                                </Text>
+
+                                <Text style={[styles.modalSubtitle, { color: colors.muted }]}>
+                                    Manage and remove activity records
+                                </Text>
+                            </View>
+
+                            <TouchableOpacity onPress={() => setShowDeleteMenu(false)}>
+                                <Text style={[styles.closeText, { color: colors.text }]}>
+                                    ×
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+
+                        <ScrollView showsVerticalScrollIndicator={false}>
+
+                            <View style={[styles.deleteOption, { borderBottomColor: colors.border }]}>
+                                <Text style={[styles.deleteTitle, { color: colors.text }]}>
+                                    Delete Selected
+                                </Text>
+
+                                <Text style={[styles.deleteDescription, { color: colors.muted }]}>
+                                    Delete only the activity logs selected from the list.
+                                </Text>
+
+                                <TouchableOpacity
+                                    style={[
+                                        styles.deleteActionButton,
+                                        { backgroundColor: "#E58B28" },
+                                    ]}
+                                    onPress={handleDeleteSelected}
+                                    disabled={deleting || selectedLogIds.length === 0}
+                                >
+                                    <Text style={styles.deleteActionText}>
+                                        {deleting
+                                            ? "Processing..."
+                                            : `Delete Selected (${selectedLogIds.length})`}
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
+
+                            <View style={[styles.deleteOption, { borderBottomColor: colors.border }]}>
+                                <Text style={[styles.deleteTitle, { color: colors.text }]}>
+                                    Delete Old Logs
+                                </Text>
+
+                                <Text style={[styles.deleteDescription, { color: colors.muted }]}>
+                                    Remove logs older than your selected period.
+                                </Text>
+
+                                <View style={[styles.deletePickerBox, {
+                                    backgroundColor: colors.input,
+                                    borderColor: colors.border,
+                                }]}>
+                                    <Picker
+                                        selectedValue={oldLogDays}
+                                        onValueChange={(value) => setOldLogDays(Number(value))}
+                                        style={{ color: colors.text }}
+                                        dropdownIconColor={colors.text}
+                                    >
+                                        <Picker.Item label="Older than 30 days" value={30} />
+                                        <Picker.Item label="Older than 60 days" value={60} />
+                                        <Picker.Item label="Older than 90 days" value={90} />
+                                        <Picker.Item label="Older than 180 days" value={180} />
+                                    </Picker>
+                                </View>
+
+                                <TouchableOpacity
+                                    style={[
+                                        styles.deleteActionButton,
+                                        { backgroundColor: "#D6A326" },
+                                    ]}
+                                    onPress={handleDeleteOldLogs}
+                                    disabled={deleting}
+                                >
+                                    <Text style={styles.deleteActionText}>
+                                        Delete Old Logs
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
+
+                            <View style={styles.deleteOption}>
+                                <Text style={[styles.deleteTitle, { color: colors.text }]}>
+                                    Delete All Logs
+                                </Text>
+
+                                <Text style={[styles.deleteDescription, { color: colors.muted }]}>
+                                    Permanently remove all activity records. This cannot be undone.
+                                </Text>
+
+                                <TouchableOpacity
+                                    style={[
+                                        styles.deleteActionButton,
+                                        { backgroundColor: "#DC3545" },
+                                    ]}
+                                    onPress={handleDeleteAllLogs}
+                                    disabled={deleting || overallTotal === 0}
+                                >
+                                    <Text style={styles.deleteActionText}>
+                                        Delete All Logs
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
+
+                        </ScrollView>
+                    </View>
+                </View>
+            </Modal>
+
             {datePicker !== null && (
                 <DateTimePicker
                     value={
@@ -916,6 +1306,20 @@ const styles = StyleSheet.create({
         fontSize: 14,
         marginBottom: 12,
     },
+    selectionToolbar: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        marginBottom: 10,
+    },
+    selectionCount: {
+        fontSize: 12,
+        fontWeight: "700",
+    },
+    selectAllText: {
+        fontSize: 13,
+        fontWeight: "800",
+    },
     toolbarRow: {
         flexDirection: "row",
         gap: 9,
@@ -996,6 +1400,40 @@ const styles = StyleSheet.create({
         fontSize: 13,
         fontWeight: "700",
     },
+    deleteOption: {
+        paddingVertical: 15,
+        borderBottomWidth: 1,
+    },
+    deleteTitle: {
+        fontSize: 14,
+        fontWeight: "800",
+        marginBottom: 5,
+    },
+    deleteDescription: {
+        fontSize: 12,
+        lineHeight: 18,
+        marginBottom: 12,
+    },
+    deleteActionButton: {
+        minHeight: 42,
+        borderRadius: 9,
+        alignItems: "center",
+        justifyContent: "center",
+        paddingHorizontal: 12,
+    },
+    deleteActionText: {
+        color: "#FFFFFF",
+        fontSize: 12,
+        fontWeight: "800",
+    },
+    deletePickerBox: {
+        borderWidth: 1,
+        borderRadius: 9,
+        overflow: "hidden",
+        marginBottom: 10,
+        minHeight: 50,
+        justifyContent: "center",
+    },
     tableHeader: {
         padding: 15,
         borderWidth: 1,
@@ -1037,6 +1475,29 @@ const styles = StyleSheet.create({
         borderRadius: 15,
         padding: 15,
         marginBottom: 13,
+    },
+    selectionRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginBottom: 12,
+        gap: 8,
+    },
+    selectionCheckbox: {
+        width: 20,
+        height: 20,
+        borderWidth: 1.5,
+        borderRadius: 5,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    selectionCheckmark: {
+        color: "#FFFFFF",
+        fontSize: 13,
+        fontWeight: "900",
+    },
+    selectionText: {
+        fontSize: 12,
+        fontWeight: "600",
     },
     cardTop: {
         flexDirection: "row",
