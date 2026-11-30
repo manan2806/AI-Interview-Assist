@@ -50,6 +50,7 @@ export const registerUser = async (userData: RegisterData) => {
 // LOGIN
 // ==========================================
 
+
 export const loginUser = async (loginData: LoginData) => {
     const response = await api.post<LoginResponse>(
         "/api/login",
@@ -59,14 +60,59 @@ export const loginUser = async (loginData: LoginData) => {
     const data = response.data;
 
     if (data.success && data.token) {
+        // Save JWT token first
         await SecureStore.setItemAsync(
             "access_token",
             data.token
         );
+
+        // Register push notifications for normal users only
+        if (
+            data.user?.role === "user" &&
+            (Platform.OS === "android" || Platform.OS === "ios")
+        ) {
+            try {
+                console.log("Starting push notification registration...");
+
+                const expoPushToken =
+                    await registerForPushNotificationsAsync();
+
+                if (expoPushToken) {
+                    console.log("Expo Push Token generated:", expoPushToken);
+
+                    await SecureStore.setItemAsync(
+                        "expo_push_token",
+                        expoPushToken
+                    );
+
+                    const pushResponse = await api.post(
+                        "/api/push/register",
+                        {
+                            expo_push_token: expoPushToken,
+                            platform: Platform.OS,
+                            app_version: Constants.expoConfig?.version || "1.0.0",
+                        }
+                    );
+
+                    console.log(
+                        "Push registration API response:",
+                        pushResponse.data
+                    );
+                } else {
+                    console.log("Expo Push Token was not generated.");
+                }
+            } catch (pushError) {
+                console.error(
+                    "Push notification registration failed:",
+                    pushError
+                );
+            }
+        }
     }
 
     return data;
 };
+
 
 // ==========================================
 // LOGOUT
