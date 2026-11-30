@@ -61,6 +61,10 @@ def send_push_notification(expo_push_token, title, message, data=None):
         result = response.json()
 
         # EXPO RESPONSE
+        if not isinstance(result, dict):
+            logger.error("Invalid Expo response format: %s", result)
+            return False
+
         tickets = result.get("data", [])
 
         # Expo can return a single ticket or a list
@@ -72,6 +76,10 @@ def send_push_notification(expo_push_token, title, message, data=None):
             return False
 
         ticket = tickets[0]
+
+        if not isinstance(ticket, dict):
+            logger.error("Invalid Expo ticket format: %s", ticket)
+            return False
 
         if ticket.get("status") == "ok":
             logger.info("Expo push notification accepted successfully.")

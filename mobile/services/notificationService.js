@@ -9,7 +9,8 @@ import Constants from "expo-constants";
 // ==========================================
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
-        shouldShowAlert: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
         shouldPlaySound: true,
         shouldSetBadge: false,
     }),
@@ -78,7 +79,11 @@ export const registerForPushNotificationsAsync = async () => {
         return expoPushToken;
 
     } catch (error) {
-        console.error("Push Notification Registration Error:", error);
+        console.error(
+            "Push Notification Registration Error:",
+            error
+        );
+
         return null;
     }
 };
