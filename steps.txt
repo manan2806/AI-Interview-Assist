@@ -54,7 +54,7 @@
 ✅ 3. User Activity Logs
 4. Live Coding Interview (Technical Roles)
 
-*** App Update System (Implementation order) ***
+**** App Update System (Implementation order) ****
 1. Backend mein latest version management API.
 2. Mobile app mein push notification setup.
 3. User ka Expo Push Token MongoDB mein save karna.
