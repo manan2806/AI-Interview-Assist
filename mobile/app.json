@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.aiinterviewassist.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/ai-interview-assist-adaptive-icon.png"

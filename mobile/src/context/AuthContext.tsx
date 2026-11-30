@@ -94,6 +94,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         restoreSession();
     }, [restoreSession]);
 
+
     // LOGIN
     const login = async (loginData: LoginData) => {
         const response = await loginUser(loginData);
@@ -105,6 +106,38 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             );
 
             setUser(response.user);
+
+            // Register push notification for normal users only
+            if (
+                response.user.role === "user" &&
+                (Platform.OS === "android" || Platform.OS === "ios")
+            ) {
+                const expoPushToken =
+                    await registerForPushNotificationsAsync();
+
+                if (expoPushToken) {
+                    await SecureStore.setItemAsync(
+                        "expo_push_token",
+                        expoPushToken
+                    );
+
+                    try {
+                        await api.post("/api/push/register", {
+                            expo_push_token: expoPushToken,
+                            platform: Platform.OS,
+                            app_version:
+                                Constants.expoConfig?.version || "1.0.0",
+                        });
+
+                        console.log("Login: Push token registered successfully.");
+                    } catch (error) {
+                        console.error(
+                            "Login: Push token API registration failed:",
+                            error
+                        );
+                    }
+                }
+            }
         }
 
         return response;

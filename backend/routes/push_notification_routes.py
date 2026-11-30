@@ -1,11 +1,29 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from datetime import datetime, timezone
-import logging, database
+import logging
+import database
+
 from utils.auth_utils import admin_required
 from push_notification_service import send_push_notification
 
 push_bp = Blueprint("push_notifications", __name__)
+
+logger = logging.getLogger(__name__)
+
+
+# ==========================================
+# HELPER FUNCTIONS
+# ==========================================
+def get_current_time():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def get_push_collection():
+    if database.db is None:
+        raise RuntimeError("MongoDB database is not connected.")
+
+    return database.db["push_tokens"]
 
 
 # ==========================================
@@ -16,6 +34,8 @@ push_bp = Blueprint("push_notifications", __name__)
 def register_push_token():
     try:
         user_id = get_jwt_identity()
+
+        logger.info("Push registration request received for user: %s", user_id)
 
         data = request.get_json(silent=True)
 
@@ -29,7 +49,7 @@ def register_push_token():
         platform = data.get("platform", "android")
         app_version = data.get("app_version", "")
 
-        # VALIDATE PUSH TOKEN
+        # VALIDATE TOKEN
         if not isinstance(expo_push_token, str):
             return (
                 jsonify(
@@ -61,7 +81,10 @@ def register_push_token():
         if not isinstance(app_version, str):
             return jsonify({"success": False, "message": "Invalid app version."}), 400
 
+        # CHECK DATABASE
         if database.db is None:
+            logger.error("MongoDB is not connected.")
+
             return (
                 jsonify({"success": False, "message": "Database is not connected."}),
                 500,
@@ -84,12 +107,11 @@ def register_push_token():
                 403,
             )
 
-        push_tokens = database.db["push_tokens"]
-
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        push_tokens = get_push_collection()
+        now = get_current_time()
 
         # SAVE OR UPDATE TOKEN
-        push_tokens.update_one(
+        result = push_tokens.update_one(
             {"expo_push_token": expo_push_token},
             {
                 "$set": {
@@ -105,18 +127,26 @@ def register_push_token():
             upsert=True,
         )
 
+        logger.info(
+            "Push token saved. User: %s, Upserted: %s, Modified: %s",
+            user_id,
+            result.upserted_id is not None,
+            result.modified_count,
+        )
+
         return (
             jsonify(
                 {
                     "success": True,
                     "message": "Push notification token registered successfully.",
+                    "registered": True,
                 }
             ),
             200,
         )
 
     except Exception:
-        logging.exception("Push token registration error")
+        logger.exception("Push token registration error")
 
         return (
             jsonify(
@@ -130,7 +160,7 @@ def register_push_token():
 
 
 # ==========================================
-# DEACTIVATE PUSH NOTIFICATION TOKEN
+# UNREGISTER PUSH NOTIFICATION TOKEN
 # ==========================================
 @push_bp.route("/api/push/unregister", methods=["POST"])
 @jwt_required()
@@ -160,14 +190,15 @@ def unregister_push_token():
                 500,
             )
 
-        result = database.db["push_tokens"].update_one(
+        result = get_push_collection().update_one(
             {"user_id": user_id, "expo_push_token": expo_push_token.strip()},
-            {
-                "$set": {
-                    "is_active": False,
-                    "updated_at": datetime.now(timezone.utc).replace(tzinfo=None),
-                }
-            },
+            {"$set": {"is_active": False, "updated_at": get_current_time()}},
+        )
+
+        logger.info(
+            "Push token unregistration. User: %s, Matched: %s",
+            user_id,
+            result.matched_count,
         )
 
         return (
@@ -185,7 +216,7 @@ def unregister_push_token():
         )
 
     except Exception:
-        logging.exception("Push token deactivation error")
+        logger.exception("Push token unregistration error")
 
         return (
             jsonify(
@@ -198,108 +229,9 @@ def unregister_push_token():
         )
 
 
-import logging, requests, database
-from utils.auth_utils import admin_required
-from push_notification_service import send_push_notification
-
-EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
-
-
-def send_push_notification(expo_push_token, title, message, data=None):
-    """
-    Send one push notification through Expo.
-    """
-    if not expo_push_token:
-        return False
-
-    payload = {
-        "to": expo_push_token,
-        "sound": "default",
-        "title": title,
-        "body": message,
-        "priority": "high",
-        "channelId": "default",
-        "data": data or {},
-    }
-
-    headers = {
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-    }
-
-    try:
-        response = requests.post(
-            EXPO_PUSH_URL,
-            json=payload,
-            headers=headers,
-            timeout=15,
-        )
-
-        response.raise_for_status()
-        result = response.json()
-
-        ticket = result.get("data", {})
-
-        if ticket.get("status") == "ok":
-            return True
-
-        error_details = ticket.get("details", {})
-        error_code = error_details.get("error")
-
-        if error_code == "DeviceNotRegistered":
-            database.db["push_tokens"].update_one(
-                {"expo_push_token": expo_push_token}, {"$set": {"is_active": False}}
-            )
-
-        logging.error("Expo push notification failed: %s", result)
-
-        return False
-
-    except requests.RequestException:
-        logging.exception("Expo Push API request failed")
-        return False
-
-    except Exception:
-        logging.exception("Unexpected push notification error")
-        return False
-
-
-def send_notification_to_user(user_id, title, message, data=None):
-    """
-    Send notification to all active devices of one user.
-    """
-    if database.db is None:
-        logging.error("MongoDB is not connected.")
-        return 0
-
-    tokens = database.db["push_tokens"].find(
-        {
-            "user_id": user_id,
-            "is_active": True,
-        }
-    )
-
-    sent_count = 0
-
-    for token_record in tokens:
-        success = send_push_notification(
-            expo_push_token=token_record.get("expo_push_token"),
-            title=title,
-            message=message,
-            data=data,
-        )
-
-        if success:
-            sent_count += 1
-
-    return sent_count
-
-
 # ==========================================
 # ADMIN - SEND PUSH NOTIFICATION TO ALL USERS
 # ==========================================
-
-
 @push_bp.route("/api/admin/push/send", methods=["POST"])
 @admin_required
 def admin_send_push_notification(current_user):
@@ -353,23 +285,44 @@ def admin_send_push_notification(current_user):
                 400,
             )
 
-        tokens = database.db["push_tokens"].find({"is_active": True})
+        tokens = get_push_collection().find({"is_active": True})
 
         total_devices = 0
         successful_notifications = 0
+        failed_notifications = 0
 
         for token_record in tokens:
             total_devices += 1
 
-            success = send_push_notification(
-                expo_push_token=token_record.get("expo_push_token"),
-                title=title,
-                message=message,
-                data={"type": "admin_notification"},
-            )
+            expo_push_token = token_record.get("expo_push_token")
 
-            if success:
-                successful_notifications += 1
+            if not expo_push_token:
+                failed_notifications += 1
+                continue
+
+            try:
+                success = send_push_notification(
+                    expo_push_token=expo_push_token,
+                    title=title,
+                    message=message,
+                    data={"type": "admin_notification"},
+                )
+
+                if success:
+                    successful_notifications += 1
+                else:
+                    failed_notifications += 1
+
+            except Exception:
+                failed_notifications += 1
+                logger.exception("Individual push notification failed.")
+
+        logger.info(
+            "Push sending completed. Total: %s, Success: %s, Failed: %s",
+            total_devices,
+            successful_notifications,
+            failed_notifications,
+        )
 
         return (
             jsonify(
@@ -378,14 +331,14 @@ def admin_send_push_notification(current_user):
                     "message": "Push notification sending process completed.",
                     "total_devices": total_devices,
                     "successful_notifications": successful_notifications,
-                    "failed_notifications": (total_devices - successful_notifications),
+                    "failed_notifications": failed_notifications,
                 }
             ),
             200,
         )
 
     except Exception:
-        logging.exception("Admin push notification error")
+        logger.exception("Admin push notification error")
 
         return (
             jsonify(
