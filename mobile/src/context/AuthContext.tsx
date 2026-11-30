@@ -1,4 +1,3 @@
-
 import React, {
     createContext,
     useCallback,
@@ -8,15 +7,17 @@ import React, {
     useState,
     ReactNode,
 } from "react";
-
 import * as SecureStore from "expo-secure-store";
-
 import {
     loginUser,
     logoutUser,
     User,
     LoginData,
 } from "../services/authService";
+import { Platform } from "react-native";
+import Constants from "expo-constants";
+import api from "../services/api";
+import { registerForPushNotificationsAsync } from "../../services/notificationService";
 
 interface AuthContextType {
     user: User | null;
@@ -45,7 +46,39 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             const savedUser = await SecureStore.getItemAsync("user_data");
 
             if (token && savedUser) {
-                setUser(JSON.parse(savedUser) as User);
+                const parsedUser = JSON.parse(savedUser) as User;
+
+                setUser(parsedUser);
+
+                // Register push notifications for existing users
+                if (
+                    parsedUser.role === "user" &&
+                    (Platform.OS === "android" || Platform.OS === "ios")
+                ) {
+                    try {
+                        const expoPushToken =
+                            await registerForPushNotificationsAsync();
+
+                        if (expoPushToken) {
+                            await SecureStore.setItemAsync("expo_push_token", expoPushToken);
+                            await api.post("/api/push/register", {
+                                expo_push_token: expoPushToken,
+                                platform: Platform.OS,
+                                app_version:
+                                    Constants.expoConfig?.version || "1.0.0",
+                            });
+
+                            console.log(
+                                "Restored session: Push token registered."
+                            );
+                        }
+                    } catch (pushError) {
+                        console.log(
+                            "Push registration on app start failed:",
+                            pushError
+                        );
+                    }
+                }
             } else {
                 setUser(null);
             }

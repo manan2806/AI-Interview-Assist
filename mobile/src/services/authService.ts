@@ -1,6 +1,8 @@
-
 import api from "./api";
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
+import Constants from "expo-constants";
+import { registerForPushNotificationsAsync } from "../../services/notificationService";
 
 // ==========================================
 // TYPES
@@ -72,9 +74,27 @@ export const loginUser = async (loginData: LoginData) => {
 
 export const logoutUser = async () => {
     try {
+        const expoPushToken =
+            await SecureStore.getItemAsync("expo_push_token");
+
+        // Deactivate push token before logout
+        if (expoPushToken) {
+            try {
+                await api.post("/api/push/unregister", {
+                    expo_push_token: expoPushToken,
+                });
+            } catch (pushError) {
+                console.log(
+                    "Push token deactivation failed:",
+                    pushError
+                );
+            }
+        }
+
         const response = await api.post("/api/logout");
         return response.data;
     } finally {
+        await SecureStore.deleteItemAsync("expo_push_token");
         await SecureStore.deleteItemAsync("access_token");
     }
 };
