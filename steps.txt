@@ -55,10 +55,10 @@
 4. Live Coding Interview (Technical Roles)
 
 **** App Update System (Implementation order) ****
-1. Backend mein latest version management API.
-2. Mobile app mein push notification setup.
-3. User ka Expo Push Token MongoDB mein save karna.
-4. New APK release hone par automatic push notification.
-5. App open hone par latest version check.
-6. Update button se APK download aur installation.
-7. Complete testing.
+1. App open hone par automatically latest version check.
+2. New version available hone par Update Available popup.
+3. Update Now button se latest APK download.
+4. Android installation confirmation.
+5. Login aur existing user data safe.
+6. Intermediate versions skip karke hamesha latest version install.
+7. Koi Push Token, Expo Push Notification ya FCM ki zarurat nahi.

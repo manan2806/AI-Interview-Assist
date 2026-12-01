@@ -15,7 +15,6 @@ users = None
 interviews = None
 problem_reports = None
 activity_logs = None
-push_tokens = None
 
 # MONGODB CONNECTION
 try:
@@ -37,16 +36,11 @@ try:
     interviews = db["interviews"]
     problem_reports = db["problem_reports"]
     activity_logs = db["activity_logs"]
-    push_tokens = db["push_tokens"]
 
     # ACTIVITY LOGS INDEXES
     activity_logs.create_index([("user_id", 1), ("created_at", -1)])
     activity_logs.create_index([("created_at", -1)])
     activity_logs.create_index([("action", 1)])
-
-    # PUSH TOKEN INDEXES
-    push_tokens.create_index("expo_push_token", unique=True)
-    push_tokens.create_index([("user_id", 1), ("is_active", 1)])
 
     print("✅ MongoDB Connected Successfully!")
 
@@ -60,4 +54,3 @@ except Exception as e:
     interviews = None
     problem_reports = None
     activity_logs = None
-    push_tokens = None

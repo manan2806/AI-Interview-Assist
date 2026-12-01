@@ -1,3 +1,4 @@
+
 import React, {
     createContext,
     useCallback,
@@ -9,8 +10,6 @@ import React, {
 } from "react";
 
 import * as SecureStore from "expo-secure-store";
-import { Platform } from "react-native";
-import Constants from "expo-constants";
 
 import {
     loginUser,
@@ -18,9 +17,6 @@ import {
     User,
     LoginData,
 } from "../services/authService";
-
-import api from "../services/api";
-import { registerForPushNotificationsAsync } from "../../services/notificationService";
 
 // ==========================================
 // AUTH CONTEXT TYPE
@@ -49,50 +45,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const [isLoading, setIsLoading] = useState(true);
 
     // ==========================================
-    // REGISTER PUSH NOTIFICATION
-    // ==========================================
-    const registerPushToken = useCallback(async () => {
-        try {
-            if (
-                Platform.OS !== "android" &&
-                Platform.OS !== "ios"
-            ) {
-                return;
-            }
-
-            const expoPushToken =
-                await registerForPushNotificationsAsync();
-
-            if (!expoPushToken) {
-                console.log("Expo Push Token not generated.");
-                return;
-            }
-
-            await SecureStore.setItemAsync(
-                "expo_push_token",
-                expoPushToken
-            );
-
-            await api.post("/api/push/register", {
-                expo_push_token: expoPushToken,
-                platform: Platform.OS,
-                app_version:
-                    Constants.expoConfig?.version || "1.0.0",
-            });
-
-            console.log(
-                "Push token registered successfully."
-            );
-
-        } catch (error) {
-            console.error(
-                "Push token registration failed:",
-                error
-            );
-        }
-    }, []);
-
-    // ==========================================
     // RESTORE LOGIN SESSION
     // ==========================================
     const restoreSession = useCallback(async () => {
@@ -105,12 +57,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
             if (token && savedUser) {
                 const parsedUser = JSON.parse(savedUser) as User;
-
                 setUser(parsedUser);
-
-                if (parsedUser.role === "user") {
-                    await registerPushToken();
-                }
             } else {
                 setUser(null);
             }
@@ -122,7 +69,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         } finally {
             setIsLoading(false);
         }
-    }, [registerPushToken]);
+    }, []);
 
     useEffect(() => {
         restoreSession();
@@ -141,14 +88,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             );
 
             setUser(response.user);
-
-            if (response.user.role === "user") {
-                await registerPushToken();
-            }
         }
 
         return response;
-    }, [registerPushToken]);
+    }, []);
 
     // ==========================================
     // LOGOUT
@@ -160,7 +103,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         } finally {
             await SecureStore.deleteItemAsync("user_data");
             await SecureStore.deleteItemAsync("access_token");
-            await SecureStore.deleteItemAsync("expo_push_token");
 
             setUser(null);
         }

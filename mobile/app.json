@@ -41,7 +41,6 @@
     "plugins": [
       "expo-secure-store",
       "expo-sharing",
-      "expo-notifications",
       "@react-native-community/datetimepicker",
       [
         "expo-build-properties",
