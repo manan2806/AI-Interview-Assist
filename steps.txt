@@ -1,4 +1,3 @@
-//( in mongodb atlas) Username : rangoonwalamanan_db_user  Password : AIInterview2026 
 // for generate Fresh Gmail_token run (python generate_gmail_token.py)
 
 *** Backend ***

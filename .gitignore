@@ -27,4 +27,4 @@ frontend/.env
 __pycache__/
 .vscode/
 .DS_Store
-Thumbs.db
+Thumbs.db/steps.txt
