@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from "react";
 import {
   StatusBar,
@@ -8,6 +9,8 @@ import {
   Animated,
   Pressable,
   Alert,
+  Modal,
+  ActivityIndicator,
 } from "react-native";
 
 import * as Network from "expo-network";
@@ -34,6 +37,9 @@ function AppContent() {
   const [showSplash, setShowSplash] = useState(true);
   const [networkAvailable, setNetworkAvailable] = useState<boolean | null>(null);
   const [checkingNetwork, setCheckingNetwork] = useState(false);
+
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
 
   const progress = useRef(new Animated.Value(0)).current;
@@ -61,6 +67,12 @@ function AppContent() {
     }
   };
 
+  // Show Custom Update Popup
+  const showUpdatePopup = (latestUpdate: UpdateInfo) => {
+    setUpdateInfo(latestUpdate);
+    setShowUpdateModal(true);
+  };
+
   // Download and Install APK
   const handleUpdateNow = async (latestUpdate: UpdateInfo) => {
     if (isDownloading) return;
@@ -69,6 +81,8 @@ function AppContent() {
       setIsDownloading(true);
 
       await downloadAndInstallUpdate(latestUpdate.downloadUrl);
+
+      setShowUpdateModal(false);
     } catch (error) {
       console.log("Update Installation Error:", error);
 
@@ -79,34 +93,6 @@ function AppContent() {
     } finally {
       setIsDownloading(false);
     }
-  };
-
-  // Show Update Popup
-  const showUpdatePopup = (latestUpdate: UpdateInfo) => {
-    const buttons = [];
-
-    if (!latestUpdate.forceUpdate) {
-      buttons.push({
-        text: "Later",
-        style: "cancel" as const,
-      });
-    }
-
-    buttons.push({
-      text: "Update Now",
-      onPress: () => {
-        handleUpdateNow(latestUpdate);
-      },
-    });
-
-    Alert.alert(
-      "Update Available",
-      `A new version of AI Interview Assist is available.\n\nLatest Version: ${latestUpdate.version}\n\nWhat's New:\n${latestUpdate.releaseNotes || "Performance improvements and bug fixes."}\n\nPlease update the app to enjoy the latest features.`,
-      buttons,
-      {
-        cancelable: !latestUpdate.forceUpdate,
-      }
-    );
   };
 
   // Splash Screen
@@ -181,7 +167,6 @@ function AppContent() {
             promptedVersionCode.current !== latestUpdate.versionCode
           ) {
             promptedVersionCode.current = latestUpdate.versionCode;
-
             showUpdatePopup(latestUpdate);
           }
         } else {
@@ -303,12 +288,127 @@ function AppContent() {
 
   // Main Application
   return (
-    <NavigationContainer>
-      <StatusBar
-        barStyle={theme === "Dark" ? "light-content" : "dark-content"}
-      />
-      <RootNavigator />
-    </NavigationContainer>
+    <>
+      <NavigationContainer>
+        <StatusBar
+          barStyle={theme === "Dark" ? "light-content" : "dark-content"}
+        />
+        <RootNavigator />
+      </NavigationContainer>
+
+      {/* Custom Update Popup */}
+      {updateInfo && (
+        <Modal
+          visible={showUpdateModal}
+          transparent
+          animationType="fade"
+          statusBarTranslucent
+          onRequestClose={() => {
+            // Back button will not close the popup
+          }}
+        >
+          <View style={styles.updateOverlay}>
+            <View style={styles.updateCard}>
+
+              {/* Header */}
+              <View style={styles.updateHeader}>
+                <View style={styles.updateIcon}>
+                  <Text style={styles.updateIconText}>✦</Text>
+                </View>
+
+                <Text style={styles.updateTitle}>
+                  Update Available!
+                </Text>
+
+                <Text style={styles.updateSubtitle}>
+                  A better interview experience awaits you.
+                </Text>
+              </View>
+
+              {/* Content */}
+              <View style={styles.updateContent}>
+
+                <View style={styles.versionContainer}>
+                  <View>
+                    <Text style={styles.versionLabel}>
+                      NEW VERSION
+                    </Text>
+
+                    <Text style={styles.versionNumber}>
+                      v{updateInfo.version}
+                    </Text>
+                  </View>
+
+                  <View style={styles.newBadge}>
+                    <Text style={styles.newBadgeText}>
+                      NEW UPDATE
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={styles.releaseTitle}>
+                  What's New?
+                </Text>
+
+                <Text style={styles.releaseNotes}>
+                  {updateInfo.releaseNotes ||
+                    "Performance improvements and bug fixes."}
+                </Text>
+
+                <View style={styles.updateInfoBox}>
+                  <Text style={styles.updateInfoText}>
+                    ✨ Update now to enjoy the latest features and improvements.
+                  </Text>
+                </View>
+
+                {/* Update Now Button */}
+                <Pressable
+                  style={[
+                    styles.updateNowButton,
+                    isDownloading && styles.updateButtonDisabled,
+                  ]}
+                  disabled={isDownloading}
+                  onPress={() => handleUpdateNow(updateInfo)}
+                >
+                  {isDownloading ? (
+                    <View style={styles.downloadingContainer}>
+                      <ActivityIndicator color="#FFFFFF" size="small" />
+
+                      <Text style={styles.updateNowText}>
+                        Downloading...
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text style={styles.updateNowText}>
+                      Update Now  →
+                    </Text>
+                  )}
+                </Pressable>
+
+                {/* Later Button */}
+                {!updateInfo.forceUpdate && (
+                  <Pressable
+                    style={styles.laterButton}
+                    disabled={isDownloading}
+                    onPress={() => setShowUpdateModal(false)}
+                  >
+                    <Text style={styles.laterButtonText}>
+                      Later
+                    </Text>
+                  </Pressable>
+                )}
+
+                {updateInfo.forceUpdate && (
+                  <Text style={styles.mandatoryText}>
+                    This update is required to continue.
+                  </Text>
+                )}
+              </View>
+            </View>
+          </View>
+        </Modal>
+      )}
+    </>
   );
 }
 
@@ -448,5 +548,176 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "700",
+  },
+
+  // Update Popup
+  updateOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.70)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 24,
+  },
+
+  updateCard: {
+    width: "100%",
+    maxWidth: 380,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 25,
+    overflow: "hidden",
+    elevation: 15,
+  },
+
+  updateHeader: {
+    backgroundColor: "#6D5CE8",
+    alignItems: "center",
+    paddingTop: 28,
+    paddingBottom: 25,
+    paddingHorizontal: 20,
+  },
+
+  updateIcon: {
+    width: 65,
+    height: 65,
+    borderRadius: 22,
+    backgroundColor: "rgba(255,255,255,0.18)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 15,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.3)",
+  },
+
+  updateIconText: {
+    fontSize: 36,
+    color: "#FFFFFF",
+    fontWeight: "800",
+  },
+
+  updateTitle: {
+    fontSize: 23,
+    fontWeight: "800",
+    color: "#FFFFFF",
+    textAlign: "center",
+  },
+
+  updateSubtitle: {
+    fontSize: 12,
+    color: "#EDE9FE",
+    marginTop: 8,
+    textAlign: "center",
+  },
+
+  updateContent: {
+    padding: 22,
+  },
+
+  versionContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#F5F3FF",
+    padding: 15,
+    borderRadius: 15,
+  },
+
+  versionLabel: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#8B7FE8",
+    letterSpacing: 1,
+  },
+
+  versionNumber: {
+    fontSize: 23,
+    fontWeight: "800",
+    color: "#4F46E5",
+    marginTop: 4,
+  },
+
+  newBadge: {
+    backgroundColor: "#DCFCE7",
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 20,
+  },
+
+  newBadgeText: {
+    fontSize: 9,
+    color: "#15803D",
+    fontWeight: "800",
+  },
+
+  releaseTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: "#1E293B",
+    marginTop: 22,
+  },
+
+  releaseNotes: {
+    fontSize: 13,
+    color: "#64748B",
+    lineHeight: 21,
+    marginTop: 8,
+  },
+
+  updateInfoBox: {
+    backgroundColor: "#FFF7ED",
+    padding: 12,
+    borderRadius: 12,
+    marginTop: 18,
+  },
+
+  updateInfoText: {
+    fontSize: 11,
+    color: "#9A3412",
+    lineHeight: 18,
+  },
+
+  updateNowButton: {
+    backgroundColor: "#6D5CE8",
+    paddingVertical: 16,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 23,
+  },
+
+  updateButtonDisabled: {
+    opacity: 0.7,
+  },
+
+  updateNowText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "800",
+  },
+
+  downloadingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+
+  laterButton: {
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: 5,
+  },
+
+  laterButtonText: {
+    color: "#64748B",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+
+  mandatoryText: {
+    textAlign: "center",
+    color: "#DC2626",
+    fontSize: 11,
+    fontWeight: "600",
+    marginTop: 12,
   },
 });
