@@ -14,6 +14,9 @@
     "android": {
       "package": "com.aiinterviewassist.app",
       "versionCode": 1,
+      "permissions": [
+        "REQUEST_INSTALL_PACKAGES"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/ai-interview-assist-adaptive-icon.png"

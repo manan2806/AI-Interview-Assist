@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import {
   StatusBar,
@@ -8,16 +7,19 @@ import {
   Text,
   Animated,
   Pressable,
+  Alert,
 } from "react-native";
 
-import * as Application from "expo-application";
 import * as Network from "expo-network";
 import Constants from "expo-constants";
 
 import {
   fetchLatestUpdate,
   isUpdateAvailable,
+  UpdateInfo,
 } from "./src/services/updateService";
+
+import { downloadAndInstallUpdate } from "./src/services/appUpdateInstaller";
 
 import { NavigationContainer } from "@react-navigation/native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -32,8 +34,12 @@ function AppContent() {
   const [showSplash, setShowSplash] = useState(true);
   const [networkAvailable, setNetworkAvailable] = useState<boolean | null>(null);
   const [checkingNetwork, setCheckingNetwork] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const progress = useRef(new Animated.Value(0)).current;
+
+  // Prevent showing the same update popup multiple times
+  const promptedVersionCode = useRef<number | null>(null);
 
   // Check Internet Connection
   const checkInternetConnection = async () => {
@@ -53,6 +59,54 @@ function AppContent() {
     } finally {
       setCheckingNetwork(false);
     }
+  };
+
+  // Download and Install APK
+  const handleUpdateNow = async (latestUpdate: UpdateInfo) => {
+    if (isDownloading) return;
+
+    try {
+      setIsDownloading(true);
+
+      await downloadAndInstallUpdate(latestUpdate.downloadUrl);
+    } catch (error) {
+      console.log("Update Installation Error:", error);
+
+      Alert.alert(
+        "Update Failed",
+        "Unable to download or install the update. Please check your internet connection and try again."
+      );
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  // Show Update Popup
+  const showUpdatePopup = (latestUpdate: UpdateInfo) => {
+    const buttons = [];
+
+    if (!latestUpdate.forceUpdate) {
+      buttons.push({
+        text: "Later",
+        style: "cancel" as const,
+      });
+    }
+
+    buttons.push({
+      text: "Update Now",
+      onPress: () => {
+        handleUpdateNow(latestUpdate);
+      },
+    });
+
+    Alert.alert(
+      "Update Available",
+      `A new version of AI Interview Assist is available.\n\nLatest Version: ${latestUpdate.version}\n\nWhat's New:\n${latestUpdate.releaseNotes || "Performance improvements and bug fixes."}\n\nPlease update the app to enjoy the latest features.`,
+      buttons,
+      {
+        cancelable: !latestUpdate.forceUpdate,
+      }
+    );
   };
 
   // Splash Screen
@@ -81,6 +135,7 @@ function AppContent() {
       const connected =
         state.isConnected === true &&
         state.isInternetReachable === true;
+
       setNetworkAvailable(connected);
     });
 
@@ -97,7 +152,8 @@ function AppContent() {
 
     const checkForUpdates = async () => {
       try {
-        const currentVersion = Constants.expoConfig?.version ?? "1.0.0";
+        const currentVersion =
+          Constants.expoConfig?.version ?? "1.0.0";
 
         const currentVersionCode = Number(
           Constants.expoConfig?.android?.versionCode ?? 1
@@ -108,6 +164,8 @@ function AppContent() {
 
         const latestUpdate = await fetchLatestUpdate();
 
+        if (!isActive) return;
+
         console.log("Latest App Version:", latestUpdate.version);
         console.log("Latest Version Code:", latestUpdate.versionCode);
 
@@ -117,8 +175,14 @@ function AppContent() {
             latestUpdate.versionCode
           )
         ) {
-          if (isActive) {
-            console.log("New Update Available:", latestUpdate);
+          console.log("New Update Available:", latestUpdate);
+
+          if (
+            promptedVersionCode.current !== latestUpdate.versionCode
+          ) {
+            promptedVersionCode.current = latestUpdate.versionCode;
+
+            showUpdatePopup(latestUpdate);
           }
         } else {
           console.log("App is already up to date.");
