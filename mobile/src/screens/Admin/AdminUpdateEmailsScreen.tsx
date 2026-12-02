@@ -608,40 +608,6 @@ const AdminUpdateEmailsScreen = ({ navigation }: Props) => {
                                         </Text>
                                     </View>
 
-                                    {/* VERSION */}
-
-                                    <View style={styles.previewInfoRow}>
-                                        <Text style={{ color: colors.muted }}>
-                                            App Version
-                                        </Text>
-
-                                        <Text
-                                            style={[
-                                                styles.previewInfoValue,
-                                                { color: colors.text },
-                                            ]}
-                                        >
-                                            {preview?.version}
-                                        </Text>
-                                    </View>
-
-                                    {/* RECIPIENTS */}
-
-                                    <View style={styles.previewInfoRow}>
-                                        <Text style={{ color: colors.muted }}>
-                                            Eligible Recipients
-                                        </Text>
-
-                                        <Text
-                                            style={[
-                                                styles.previewInfoValue,
-                                                { color: colors.primary },
-                                            ]}
-                                        >
-                                            {preview?.total_recipients} Users
-                                        </Text>
-                                    </View>
-
                                     {/* EDITABLE EMAIL MESSAGE */}
 
                                     <Text
@@ -670,40 +636,11 @@ const AdminUpdateEmailsScreen = ({ navigation }: Props) => {
                                         placeholderTextColor={colors.muted}
                                         editable={!loading}
                                     />
-
-                                    <Text
-                                        style={[
-                                            styles.editorHint,
-                                            { color: colors.muted },
-                                        ]}
-                                    >
-                                        You can edit the email message before sending.
-                                    </Text>
                                 </ScrollView>
 
                                 {/* PREVIEW ACTIONS */}
 
                                 <View style={styles.modalFooter}>
-                                    <TouchableOpacity
-                                        style={[
-                                            styles.modalCloseAction,
-                                            {
-                                                borderColor: colors.primary,
-                                                backgroundColor: colors.input,
-                                            },
-                                        ]}
-                                        onPress={() => setShowPreview(false)}
-                                    >
-                                        <Text
-                                            style={[
-                                                styles.modalCloseActionText,
-                                                { color: colors.text },
-                                            ]}
-                                        >
-                                            Close
-                                        </Text>
-                                    </TouchableOpacity>
-
                                     <TouchableOpacity
                                         style={[
                                             styles.modalSendAction,
@@ -976,8 +913,8 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 13,
         fontWeight: "700",
-        marginBottom: 9,
-        marginTop: 2,
+        marginBottom: 5,
+        marginTop: 9,
     },
 
     input: {
@@ -1145,7 +1082,7 @@ const styles = StyleSheet.create({
         padding: 13,
         borderRadius: 10,
         borderWidth: 1,
-        marginBottom: 15,
+        marginBottom: 5,
     },
 
     subjectText: {
