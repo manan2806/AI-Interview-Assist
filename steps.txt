@@ -53,11 +53,10 @@
 ✅ 3. User Activity Logs
 4. Live Coding Interview (Technical Roles)
 
-**** App Update System (Implementation order) ****
-1. App open hone par automatically latest version check.
-2. New version available hone par Update Available popup.
-3. Update Now button se latest APK download.
-4. Android installation confirmation.
-5. Login aur existing user data safe.
-6. Intermediate versions skip karke hamesha latest version install.
-7. Koi Push Token, Expo Push Notification ya FCM ki zarurat nahi.
+*** Email system ***
+- Sabhi registered users ko email.
+- Naya version number aur release notes.
+- Update sirf mobile app ke through.
+- Website-only users ke liye ignore karne ka note.
+- Direct APK link nahi.
+- Admin ke paas Send Update Emails button.

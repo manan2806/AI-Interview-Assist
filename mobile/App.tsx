@@ -15,6 +15,7 @@ import {
 
 import * as Network from "expo-network";
 import Constants from "expo-constants";
+import * as Application from "expo-application";
 
 import {
   fetchLatestUpdate,
@@ -139,10 +140,10 @@ function AppContent() {
     const checkForUpdates = async () => {
       try {
         const currentVersion =
-          Constants.expoConfig?.version ?? "1.0.0";
+          Application.nativeApplicationVersion ?? "1.0.0";
 
         const currentVersionCode = Number(
-          Constants.expoConfig?.android?.versionCode ?? 1
+          Application.nativeBuildVersion ?? "1"
         );
 
         console.log("Current App Version:", currentVersion);
