@@ -1,13 +1,13 @@
 from flask import Blueprint, jsonify, request
 from database import db
 from flask_jwt_extended import jwt_required, get_jwt_identity
-
-# from flask_bcrypt import Bcrypt
+from pymongo.errors import DuplicateKeyError
 import logging
 from datetime import datetime
 from utils.auth_utils import admin_required
 from utils.activity_logger import log_activity
 from routes.auth_routes import bcrypt
+from utils.gmail_service import send_gmail_email
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -893,6 +893,196 @@ def admin_update_problem_report_status(current_user, report_id):
         return (
             jsonify(
                 {"success": False, "message": "Unable to update problem report status."}
+            ),
+            500,
+        )
+
+
+# ==========================================
+# SEND MOBILE APP UPDATE EMAILS TO USERS
+# ==========================================
+@admin_bp.route("/api/admin/send-update-emails", methods=["POST"])
+@admin_required
+def admin_send_update_emails(current_user):
+    try:
+        if db is None:
+            return (
+                jsonify(
+                    {"success": False, "message": "Database connection unavailable."}
+                ),
+                500,
+            )
+
+        data = request.get_json(silent=True) or {}
+
+        version = str(data.get("version", "")).strip()
+        release_notes = str(data.get("release_notes", "")).strip()
+        confirm_send = data.get("confirm_send", False)
+
+        if not version or len(version) > 30:
+            return (
+                jsonify(
+                    {"success": False, "message": "Please provide a valid app version."}
+                ),
+                400,
+            )
+
+        if not release_notes or len(release_notes) > 3000:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": "Release notes are required (maximum 3000 characters).",
+                    }
+                ),
+                400,
+            )
+
+        users_collection = db["users"]
+        campaigns_collection = db["release_email_campaigns"]
+
+        # Only normal registered users; admins are excluded.
+        users = users_collection.find({"role": "user"}, {"_id": 0, "email": 1})
+
+        recipients = set()
+
+        for user in users:
+            email = user.get("email")
+
+            if isinstance(email, str) and email.strip():
+                recipients.add(email.strip().lower())
+
+        if not recipients:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": "No registered users with valid email addresses found.",
+                    }
+                ),
+                404,
+            )
+
+        subject = f"New AI Interview Assist Mobile App Update - v{version}"
+
+        email_body = f"""
+Hello,
+
+A new version of AI Interview Assist Mobile App is now available!
+
+Latest Version: {version}
+
+What's New:
+{release_notes}
+
+HOW TO UPDATE:
+
+1. Open the AI Interview Assist mobile app on your Android phone.
+2. Wait for the update notification.
+3. Tap "Update Now".
+4. Follow the Android installation instructions.
+
+IMPORTANT:
+- This update is for users who use our mobile app.
+- If you use only our website and do not use the mobile app, you can ignore this email.
+- You do not need to uninstall your existing app.
+- Your existing login and app data should remain available after updating.
+
+Thank you for using AI Interview Assist!
+
+Trust • Practise • Success
+
+AI Interview Assist Team
+"""
+
+        # Preview mode: no emails are sent.
+        if confirm_send is not True:
+            return (
+                jsonify(
+                    {
+                        "success": True,
+                        "preview": True,
+                        "message": "Preview ready. No emails have been sent.",
+                        "version": version,
+                        "total_recipients": len(recipients),
+                        "subject": subject,
+                        "email_body": email_body,
+                    }
+                ),
+                200,
+            )
+
+        # Prevent sending the same version campaign more than once.
+        campaigns_collection.create_index("version", unique=True)
+
+        campaign = {
+            "version": version,
+            "status": "sending",
+            "total_recipients": len(recipients),
+            "sent_count": 0,
+            "failed_count": 0,
+            "created_at": datetime.utcnow(),
+        }
+
+        try:
+            campaigns_collection.insert_one(campaign)
+        except DuplicateKeyError:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": f"Update emails for version {version} have already been sent or started.",
+                    }
+                ),
+                409,
+            )
+
+        sent_count = 0
+        failed_count = 0
+
+        for recipient in recipients:
+            if send_gmail_email(recipient, subject, email_body):
+                sent_count += 1
+            else:
+                failed_count += 1
+
+        status = "completed" if failed_count == 0 else "partial"
+
+        campaigns_collection.update_one(
+            {"version": version},
+            {
+                "$set": {
+                    "status": status,
+                    "sent_count": sent_count,
+                    "failed_count": failed_count,
+                    "completed_at": datetime.utcnow(),
+                }
+            },
+        )
+
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "message": "Update email campaign processing completed.",
+                    "version": version,
+                    "total_recipients": len(recipients),
+                    "sent_count": sent_count,
+                    "failed_count": failed_count,
+                    "status": status,
+                }
+            ),
+            200,
+        )
+
+    except Exception as e:
+        logging.exception("Send update emails error: %s", e)
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "An error occurred while processing update emails.",
+                }
             ),
             500,
         )

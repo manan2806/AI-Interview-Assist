@@ -554,6 +554,14 @@ function AdminDashboard() {
                                 </Link>
 
                                 <Link
+                                    to="/admin-update-emails"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                >
+                                    <span>📱</span>
+                                    <span>Mobile App Update Emails</span>
+                                </Link>
+
+                                <Link
                                     to="/admin-settings"
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
@@ -831,6 +839,27 @@ function AdminDashboard() {
                                     Monitor login, logout, profile updates,
                                     interview activities, and account deletions
                                     of all users and administrators.
+                                </p>
+                            </div>
+
+                            <span className="admin-action-arrow">→</span>
+                        </Link>
+
+                        {/* MOBILE APP UPDATE EMAILS */}
+                        <Link
+                            to="/admin-update-emails"
+                            className="admin-action-card"
+                        >
+                            <div className="admin-action-icon green">
+                                📱
+                            </div>
+
+                            <div className="admin-action-content">
+                                <h3>Mobile App Update Emails</h3>
+
+                                <p>
+                                    Preview and send mobile app update announcements
+                                    to registered users. Admin accounts are excluded.
                                 </p>
                             </div>
 

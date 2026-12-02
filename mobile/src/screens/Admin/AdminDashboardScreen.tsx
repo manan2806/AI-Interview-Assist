@@ -116,6 +116,13 @@ const adminActions = [
         background: "#F3E8FF",
     },
     {
+        title: "Mobile App Update Emails",
+        description: "Send mobile app update announcements to registered users.",
+        icon: "📧",
+        color: "#2563EB",
+        background: "#DBEAFE",
+    },
+    {
         title: "Review Management",
         description: "Approve, hide and manage user reviews.",
         icon: "⭐",
@@ -348,6 +355,11 @@ const AdminDashboardScreen = () => {
 
         if (title === "Announcements") {
             navigation.navigate("AdminAnnouncements");
+            return;
+        }
+
+        if (title === "Mobile App Update Emails") {
+            navigation.navigate("AdminUpdateEmails");
             return;
         }
 
@@ -1062,6 +1074,23 @@ const AdminDashboardScreen = () => {
                                     ]}
                                 >
                                     Announcements
+                                </Text>
+                            </TouchableOpacity>
+
+                            {/* MOBILE APP UPDATE EMAILS */}
+                            <TouchableOpacity
+                                style={styles.mobileMenuItem}
+                                onPress={() => handleMenuAction("Mobile App Update Emails")}
+                            >
+                                <Text style={styles.mobileMenuItemIcon}>📧</Text>
+
+                                <Text
+                                    style={[
+                                        styles.mobileMenuItemText,
+                                        { color: colors.text },
+                                    ]}
+                                >
+                                    Mobile App Update Emails
                                 </Text>
                             </TouchableOpacity>
 

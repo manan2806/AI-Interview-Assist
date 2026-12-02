@@ -11,6 +11,7 @@ import AdminProblemReportsScreen from "../screens/Admin/AdminProblemReportsScree
 import AdminInterviewScreen from "../screens/Admin/AdminInterviewScreen";
 import AdminAnnouncementsScreen from "../screens/Admin/AdminAnnouncementsScreen";
 import AdminActivityLogsScreen from "../screens/Admin/AdminActivityLogsScreen";
+import AdminUpdateEmailsScreen from "../screens/Admin/AdminUpdateEmailsScreen";
 
 export type AdminStackParamList = {
     AdminDashboard: undefined;
@@ -23,6 +24,7 @@ export type AdminStackParamList = {
     AdminInterview: undefined;
     AdminAnnouncements: undefined;
     AdminActivityLogs: undefined;
+    AdminUpdateEmails: undefined;
 };
 
 const Stack = createNativeStackNavigator<AdminStackParamList>();
@@ -84,6 +86,11 @@ const AdminNavigator = () => {
             <Stack.Screen
                 name="AdminActivityLogs"
                 component={AdminActivityLogsScreen}
+            />
+
+            <Stack.Screen
+                name="AdminUpdateEmails"
+                component={AdminUpdateEmailsScreen}
             />
         </Stack.Navigator>
     );

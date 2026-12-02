@@ -36,6 +36,7 @@ import AdminAnnouncements from "./pages/Admin/AdminAnnouncements";
 import AdminReviews from "./pages/Admin/AdminReviews";
 import AdminReports from "./pages/Admin/AdminReports";
 import AdminActivityLogs from "./pages/Admin/AdminActivityLogs";
+import AdminUpdateEmails from "./pages/Admin/AdminUpdateEmails";
 
 // Routes
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -237,10 +238,14 @@ function App() {
                         }
                     />
 
-                    {/* Activity Logs */}
                     <Route
                         path="/admin-activity-logs"
                         element={<AdminActivityLogs />}
+                    />
+
+                    <Route
+                        path="/admin-update-emails"
+                        element={<AdminUpdateEmails />}
                     />
                 </Route>
 
