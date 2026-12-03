@@ -33,7 +33,6 @@ def create_app():
             r"/api/*": {
                 "origins": [
                     "http://localhost:5173",
-                    "https://interview78.vercel.app",
                     "https://nextcandidate.vercel.app",
                 ],
                 "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -64,31 +63,6 @@ def create_app():
     app.register_blueprint(reviews_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(activity_logs_bp)
-
-    # Fetch and print latest mobile app version
-    try:
-        github_api_url = (
-            "https://api.github.com/repos/"
-            "manan2806/AI-Interview-Assist/releases/latest"
-        )
-
-        github_request = Request(
-            github_api_url,
-            headers={
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "AI-Interview-Assist",
-            },
-        )
-
-        with urlopen(github_request, timeout=10) as response:
-            release_data = json.loads(response.read().decode("utf-8"))
-
-        latest_version = release_data.get("tag_name", "Unknown")
-
-        print(f"✅ Latest AI Interview Assist Mobile App Version: {latest_version}")
-
-    except Exception as e:
-        print(f"⚠️ Unable to fetch latest mobile app version: {e}")
 
     @app.route("/api/download/latest-apk", methods=["GET"])
     def download_latest_apk():
