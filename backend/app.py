@@ -34,6 +34,7 @@ def create_app():
                 "origins": [
                     "http://localhost:5173",
                     "https://interview78.vercel.app",
+                    "https://nextcandidate.vercel.app",
                 ],
                 "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
                 "allow_headers": ["Content-Type", "Authorization"],
