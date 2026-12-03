@@ -965,7 +965,7 @@ def admin_send_update_emails(current_user):
 
         subject = f"New AI Interview Assist Mobile App Update - v{version}"
 
-        email_body = f"""
+        default_email_body = f"""
 Hello,
 
 A new version of AI Interview Assist Mobile App is now available!
@@ -1006,10 +1006,37 @@ AI Interview Assist Team
                         "version": version,
                         "total_recipients": len(recipients),
                         "subject": subject,
-                        "email_body": email_body,
+                        "email_body": default_email_body,
                     }
                 ),
                 200,
+            )
+
+        # Use admin-edited email body when sending.
+        email_body = data.get("email_body", default_email_body)
+
+        if not isinstance(email_body, str):
+            return jsonify({"success": False, "message": "Invalid email message."}), 400
+
+        email_body = email_body.strip()
+
+        if not email_body:
+            return (
+                jsonify(
+                    {"success": False, "message": "Email message cannot be empty."}
+                ),
+                400,
+            )
+
+        if len(email_body) > 10000:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": "Email message is too long (maximum 10000 characters).",
+                    }
+                ),
+                400,
             )
 
         # Prevent sending the same version campaign more than once.
