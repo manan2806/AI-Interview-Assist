@@ -52,11 +52,3 @@
 ✅ 2. Export & Reports Center
 ✅ 3. User Activity Logs
 4. Live Coding Interview (Technical Roles)
-
-*** Email system ***
-- Sabhi registered users ko email.
-- Naya version number aur release notes.
-- Update sirf mobile app ke through.
-- Website-only users ke liye ignore karne ka note.
-- Direct APK link nahi.
-- Admin ke paas Send Update Emails button.

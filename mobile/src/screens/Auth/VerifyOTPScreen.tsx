@@ -100,13 +100,6 @@ const VerifyOTPScreen: React.FC<Props> = ({ navigation, route }) => {
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
             >
-                <TouchableOpacity
-                    style={styles.backButton}
-                    onPress={() => navigation.navigate("Login")}
-                >
-                    <Text style={styles.backText}>‹  Back to Login</Text>
-                </TouchableOpacity>
-
                 <View style={styles.brandSection}>
                     <View style={styles.logo}>
                         <Text style={styles.logoText}>✓</Text>
@@ -202,19 +195,6 @@ const VerifyOTPScreen: React.FC<Props> = ({ navigation, route }) => {
                             <Text style={styles.linkText}>Request a new one</Text>
                         </TouchableOpacity>
                     </View>
-
-                    <TouchableOpacity
-                        style={styles.loginLink}
-                        onPress={() => navigation.navigate("Login")}
-                    >
-                        <Text style={styles.loginLinkText}>
-                            ←  Back to Login
-                        </Text>
-                    </TouchableOpacity>
-
-                    <Text style={styles.securityNote}>
-                        ✓  Your verification code is private and secure.
-                    </Text>
                 </View>
             </ScrollView>
         </KeyboardAvoidingView>

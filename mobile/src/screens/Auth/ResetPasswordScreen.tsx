@@ -119,13 +119,6 @@ const ResetPasswordScreen: React.FC<Props> = ({ navigation, route }) => {
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
             >
-                <TouchableOpacity
-                    style={styles.backButton}
-                    onPress={() => navigation.navigate("Login")}
-                >
-                    <Text style={styles.backText}>‹  Back to Login</Text>
-                </TouchableOpacity>
-
                 <View style={styles.brandSection}>
                     <View style={styles.logo}>
                         <Text style={styles.logoText}>AI</Text>
