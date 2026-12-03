@@ -1,10 +1,11 @@
-import os
-from flask import Flask, jsonify
+import os, json
+from flask import Flask, jsonify, redirect
 from flask_cors import CORS
 from dotenv import load_dotenv
 from flask_jwt_extended import JWTManager
 from datetime import timedelta
 from extensions import limiter
+from urllib.request import Request, urlopen
 
 from routes.auth_routes import auth_bp, bcrypt
 from routes.profile_routes import user_bp
@@ -62,6 +63,85 @@ def create_app():
     app.register_blueprint(reviews_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(activity_logs_bp)
+
+    # Fetch and print latest mobile app version
+    try:
+        github_api_url = (
+            "https://api.github.com/repos/"
+            "manan2806/AI-Interview-Assist/releases/latest"
+        )
+
+        github_request = Request(
+            github_api_url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "AI-Interview-Assist",
+            },
+        )
+
+        with urlopen(github_request, timeout=10) as response:
+            release_data = json.loads(response.read().decode("utf-8"))
+
+        latest_version = release_data.get("tag_name", "Unknown")
+
+        print(f"✅ Latest AI Interview Assist Mobile App Version: {latest_version}")
+
+    except Exception as e:
+        print(f"⚠️ Unable to fetch latest mobile app version: {e}")
+
+    @app.route("/api/download/latest-apk", methods=["GET"])
+    def download_latest_apk():
+        try:
+            github_api_url = (
+                "https://api.github.com/repos/"
+                "manan2806/AI-Interview-Assist/releases/latest"
+            )
+
+            request = Request(
+                github_api_url,
+                headers={
+                    "Accept": "application/vnd.github+json",
+                    "User-Agent": "AI-Interview-Assist",
+                },
+            )
+
+            with urlopen(request, timeout=15) as response:
+                release_data = json.loads(response.read().decode("utf-8"))
+
+            apk_asset = next(
+                (
+                    asset
+                    for asset in release_data.get("assets", [])
+                    if asset.get("name", "").lower().endswith(".apk")
+                ),
+                None,
+            )
+
+            if not apk_asset:
+                return (
+                    jsonify(
+                        {
+                            "success": False,
+                            "message": "No APK file found in the latest GitHub release.",
+                        }
+                    ),
+                    404,
+                )
+
+            return redirect(apk_asset["browser_download_url"], code=302)
+
+        except Exception:
+            app.logger.exception("Latest APK download error")
+
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": "Unable to find the latest app release. Please try again later.",
+                    }
+                ),
+                503,
+            )
 
     @app.route("/", methods=["GET"])
     def home():

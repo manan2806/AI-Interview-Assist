@@ -11,16 +11,18 @@ function generateCaptcha() {
     const randomChar = (characters) =>
         characters[Math.floor(Math.random() * characters.length)];
 
-    const characters = [
-        randomChar(letters),
-        randomChar(letters),
-        randomChar(numbers),
-        randomChar(numbers),
-        randomChar(letters),
-        randomChar(numbers),
-    ];
+    const digitCount = Math.floor(Math.random() * 5) + 1;
 
-    // Randomize character positions
+    const characters = [];
+
+    for (let i = 0; i < digitCount; i++) {
+        characters.push(randomChar(numbers));
+    }
+
+    while (characters.length < 6) {
+        characters.push(randomChar(letters));
+    }
+
     for (let i = characters.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [characters[i], characters[j]] = [

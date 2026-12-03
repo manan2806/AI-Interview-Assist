@@ -271,9 +271,42 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
                     <View style={styles.captchaRow}>
                         <View style={styles.captchaPanel}>
-                            <Text style={styles.captchaText}>
-                                {captchaCode.split("").join("  ")}
-                            </Text>
+                            {captchaCode.split("").map((char, index) => {
+                                const colors = [
+                                    "#7C3AED",
+                                    "#E11D48",
+                                    "#0891B2",
+                                    "#D97706",
+                                    "#16A34A",
+                                    "#4F46E5",
+                                ];
+
+                                const rotations = [
+                                    "-12deg",
+                                    "8deg",
+                                    "-6deg",
+                                    "12deg",
+                                    "-9deg",
+                                    "6deg",
+                                ];
+
+                                return (
+                                    <Text
+                                        key={index}
+                                        style={[
+                                            styles.captchaCharacter,
+                                            {
+                                                color: colors[index % colors.length],
+                                                transform: [
+                                                    { rotate: rotations[index % rotations.length] },
+                                                ],
+                                            },
+                                        ]}
+                                    >
+                                        {char}
+                                    </Text>
+                                );
+                            })}
                         </View>
 
                         <TouchableOpacity
@@ -497,13 +530,25 @@ const styles = StyleSheet.create({
     },
     captchaPanel: {
         flex: 1,
-        height: 53,
-        backgroundColor: "#EFF6FF",
+        height: 58,
+        backgroundColor: "#F1EDFF",
+        borderRadius: 12,
         borderWidth: 1,
-        borderColor: "#BFDBFE",
-        borderRadius: 11,
+        borderColor: "#C4B5FD",
+        flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
+        gap: 8,
+        overflow: "hidden",
+    },
+
+    captchaCharacter: {
+        fontSize: 25,
+        fontWeight: "900",
+        letterSpacing: 1,
+        textShadowColor: "rgba(0,0,0,0.15)",
+        textShadowOffset: { width: 1, height: 2 },
+        textShadowRadius: 2,
     },
     captchaText: {
         color: "#1E3A8A",
