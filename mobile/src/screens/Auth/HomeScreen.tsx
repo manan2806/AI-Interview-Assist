@@ -61,9 +61,95 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
     const leftEyeBlink = useRef(new Animated.Value(1)).current;
     const rightEyeBlink = useRef(new Animated.Value(1)).current;
-    const mouthMovement = useRef(new Animated.Value(0.5)).current;
+    const mouthSmile = useRef(new Animated.Value(0.5)).current;
 
+    // Animated Sound Rings
+    const ringOne = useRef(new Animated.Value(0)).current;
+    const ringTwo = useRef(new Animated.Value(0)).current;
+    const ringThree = useRef(new Animated.Value(0)).current;
+
+    const avatarGlowPulse = useRef(new Animated.Value(0)).current;
     const [isSpeaking, setIsSpeaking] = useState(true);
+    const avatarFloat = useRef(new Animated.Value(0)).current;
+
+    const starOne = useRef(new Animated.Value(0.3)).current;
+    const starTwo = useRef(new Animated.Value(0.3)).current;
+    const starThree = useRef(new Animated.Value(0.3)).current;
+    const starFour = useRef(new Animated.Value(0.3)).current;
+
+    useEffect(() => {
+        const createTwinkle = (value: Animated.Value, delay: number) =>
+            Animated.loop(
+                Animated.sequence([
+                    Animated.delay(delay),
+                    Animated.timing(value, {
+                        toValue: 1,
+                        duration: 600,
+                        useNativeDriver: true,
+                    }),
+                    Animated.timing(value, {
+                        toValue: 0.2,
+                        duration: 600,
+                        useNativeDriver: true,
+                    }),
+                ])
+            );
+
+        const animations = [
+            createTwinkle(starOne, 0),
+            createTwinkle(starTwo, 400),
+            createTwinkle(starThree, 800),
+            createTwinkle(starFour, 200),
+        ];
+
+        animations.forEach(animation => animation.start());
+
+        return () => animations.forEach(animation => animation.stop());
+    }, []);
+
+    // AI Avatar Glowing Aura Animation
+    useEffect(() => {
+        const glowAnimation = Animated.loop(
+            Animated.sequence([
+                Animated.timing(avatarGlowPulse, {
+                    toValue: 1,
+                    duration: 1400,
+                    useNativeDriver: false,
+                }),
+                Animated.timing(avatarGlowPulse, {
+                    toValue: 0,
+                    duration: 1400,
+                    useNativeDriver: false,
+                }),
+            ])
+        );
+
+        glowAnimation.start();
+
+        return () => glowAnimation.stop();
+    }, [avatarGlowPulse]);
+
+    // AI Avatar Floating Animation
+    useEffect(() => {
+        const floatAnimation = Animated.loop(
+            Animated.sequence([
+                Animated.timing(avatarFloat, {
+                    toValue: 1,
+                    duration: 1800,
+                    useNativeDriver: true,
+                }),
+                Animated.timing(avatarFloat, {
+                    toValue: 0,
+                    duration: 1800,
+                    useNativeDriver: true,
+                }),
+            ])
+        );
+
+        floatAnimation.start();
+
+        return () => floatAnimation.stop();
+    }, [avatarFloat]);
 
     // Automatic eye blinking
     useEffect(() => {
@@ -100,29 +186,64 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
         return () => blinkAnimation.stop();
     }, [leftEyeBlink, rightEyeBlink]);
 
+    // AI Avatar Smile Animation
     useEffect(() => {
         const smileAnimation = Animated.loop(
             Animated.sequence([
-                Animated.delay(2000),
-                Animated.timing(mouthMovement, {
-                    toValue: 1.5,
-                    duration: 250,
-                    useNativeDriver: true,
+                Animated.timing(mouthSmile, {
+                    toValue: 1,
+                    duration: 900,
+                    useNativeDriver: false,
                 }),
-
-                // Hold smile
                 Animated.delay(500),
-
-                Animated.timing(mouthMovement, {
-                    toValue: 0.5,
-                    duration: 250,
-                    useNativeDriver: true,
+                Animated.timing(mouthSmile, {
+                    toValue: 0,
+                    duration: 900,
+                    useNativeDriver: false,
                 }),
+                Animated.delay(700),
             ])
         );
+
         smileAnimation.start();
+
         return () => smileAnimation.stop();
-    }, [mouthMovement]);
+    }, [mouthSmile]);
+
+    // Futuristic AI Sound Ring Animation
+    useEffect(() => {
+        const createRingAnimation = (
+            value: Animated.Value,
+            delay: number
+        ) =>
+            Animated.loop(
+                Animated.sequence([
+                    Animated.delay(delay),
+                    Animated.timing(value, {
+                        toValue: 1,
+                        duration: 1800,
+                        useNativeDriver: true,
+                    }),
+                    Animated.timing(value, {
+                        toValue: 0,
+                        duration: 0,
+                        useNativeDriver: true,
+                    }),
+                ])
+            );
+
+        const animations = [
+            createRingAnimation(ringOne, 0),
+            createRingAnimation(ringTwo, 600),
+            createRingAnimation(ringThree, 1200),
+        ];
+
+        animations.forEach(animation => animation.start());
+
+        return () => {
+            animations.forEach(animation => animation.stop());
+        };
+    }, [ringOne, ringTwo, ringThree]);
 
     const scrollToSection = (section: string) => {
         setMenuOpen(false);
@@ -376,7 +497,6 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 )}
 
                 {/* SCROLLABLE PAGE CONTENT */}
-
                 <ScrollView
                     ref={scrollViewRef}
                     showsVerticalScrollIndicator={false}
@@ -384,7 +504,6 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 >
 
                     {/* HERO */}
-
                     <View style={styles.hero}>
                         <View style={styles.heroBadge}>
                             <Text style={styles.heroBadgeText}>
@@ -420,7 +539,6 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
                         </TouchableOpacity>
 
                         {/* AI INTERVIEW STUDIO */}
-
                         <View style={styles.studioCard}>
                             <View style={styles.studioHeader}>
                                 <View>
@@ -440,7 +558,6 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
                                     </Text>
                                 </View>
                             </View>
-
                             <View style={styles.studioWelcome}>
                                 <Text style={styles.miniLabel}>
                                     YOUR NEXT CHALLENGE
@@ -455,52 +572,235 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
                                 </Text>
                             </View>
 
+                            {/* FUTURISTIC AI AVATAR */}
                             <View style={styles.aiPreview}>
-                                <View style={styles.avatarGlow}>
-                                    <View style={styles.avatarFace}>
 
-                                        <View style={styles.avatarEyes}>
-                                            <Animated.View
-                                                style={[
-                                                    styles.avatarEye,
-                                                    {
-                                                        transform: [{ scaleY: leftEyeBlink }],
-                                                    },
-                                                ]}
-                                            />
-
-                                            <Animated.View
-                                                style={[
-                                                    styles.avatarEye,
-                                                    {
-                                                        transform: [{ scaleY: rightEyeBlink }],
-                                                    },
-                                                ]}
-                                            />
-                                        </View>
-
-                                        <Animated.View
-                                            style={[
-                                                styles.avatarSmile,
+                                <Animated.View
+                                    style={[
+                                        styles.avatarContainer,
+                                        {
+                                            transform: [
                                                 {
-                                                    transform: [{ scaleY: mouthMovement }],
+                                                    translateY: avatarFloat.interpolate({
+                                                        inputRange: [0, 1],
+                                                        outputRange: [0, -9],
+                                                    }),
                                                 },
-                                            ]}
-                                        />
-                                    </View>
-                                </View>
+                                            ],
+                                        },
+                                    ]}
+                                >
+                                    <Animated.View
+                                        style={[
+                                            styles.avatarOuterGlow,
+                                            {
+                                                opacity: avatarGlowPulse.interpolate({
+                                                    inputRange: [0, 1],
+                                                    outputRange: [0.35, 0.85],
+                                                }),
+                                                transform: [
+                                                    {
+                                                        scale: avatarGlowPulse.interpolate({
+                                                            inputRange: [0, 1],
+                                                            outputRange: [0.95, 1.12],
+                                                        }),
+                                                    },
+                                                ],
+                                            },
+                                        ]}
+                                    />
 
+                                    {/* Animated Sound Rings */}
+                                    <Animated.View
+                                        style={[
+                                            styles.soundRing,
+                                            {
+                                                opacity: ringOne.interpolate({
+                                                    inputRange: [0, 1],
+                                                    outputRange: [0.7, 0],
+                                                }),
+                                                transform: [{
+                                                    scale: ringOne.interpolate({
+                                                        inputRange: [0, 1],
+                                                        outputRange: [0.85, 1.4],
+                                                    }),
+                                                }],
+                                            },
+                                        ]}
+                                    />
+                                    <Animated.View
+                                        style={[
+                                            styles.soundRing,
+                                            {
+                                                opacity: ringTwo.interpolate({
+                                                    inputRange: [0, 1],
+                                                    outputRange: [0.7, 0],
+                                                }),
+                                                transform: [{
+                                                    scale: ringTwo.interpolate({
+                                                        inputRange: [0, 1],
+                                                        outputRange: [0.85, 1.4],
+                                                    }),
+                                                }],
+                                            },
+                                        ]}
+                                    />
+                                    <Animated.View
+                                        style={[
+                                            styles.soundRing,
+                                            {
+                                                opacity: ringThree.interpolate({
+                                                    inputRange: [0, 1],
+                                                    outputRange: [0.7, 0],
+                                                }),
+                                                transform: [{
+                                                    scale: ringThree.interpolate({
+                                                        inputRange: [0, 1],
+                                                        outputRange: [0.85, 1.4],
+                                                    }),
+                                                }],
+                                            },
+                                        ]}
+                                    />
+
+                                    {/* Twinkling Stars */}
+                                    <Animated.Text
+                                        style={[
+                                            styles.avatarStar,
+                                            styles.starOne,
+                                            {
+                                                opacity: starOne,
+                                                transform: [{ scale: starOne }],
+                                            },
+                                        ]}
+                                    >
+                                        ✦
+                                    </Animated.Text>
+                                    <Animated.Text
+                                        style={[
+                                            styles.avatarStar,
+                                            styles.starTwo,
+                                            {
+                                                opacity: starTwo,
+                                                transform: [{ scale: starTwo }],
+                                            },
+                                        ]}
+                                    >
+                                        ✨
+                                    </Animated.Text>
+                                    <Animated.Text
+                                        style={[
+                                            styles.avatarStar,
+                                            styles.starThree,
+                                            {
+                                                opacity: starThree,
+                                                transform: [{ scale: starThree }],
+                                            },
+                                        ]}
+                                    >
+                                        ✧
+                                    </Animated.Text>
+                                    <Animated.Text
+                                        style={[
+                                            styles.avatarStar,
+                                            styles.starFour,
+                                            {
+                                                opacity: starFour,
+                                                transform: [{ scale: starFour }],
+                                            },
+                                        ]}
+                                    >
+                                        ✦
+                                    </Animated.Text>
+
+                                    <View style={styles.avatarGlow}>
+
+                                        <View style={styles.avatarFace}>
+
+                                            {/* Expressive Eyebrows */}
+                                            <View style={styles.avatarBrows}>
+                                                <View style={styles.avatarBrowLeft} />
+                                                <View style={styles.avatarBrowRight} />
+                                            </View>
+
+                                            {/* Animated Happy Eyes */}
+                                            <View style={styles.avatarEyes}>
+                                                <Animated.View
+                                                    style={[
+                                                        styles.avatarEye,
+                                                        { transform: [{ scaleY: leftEyeBlink }] },
+                                                    ]}
+                                                >
+                                                    <View style={styles.avatarEyeShine} />
+                                                </Animated.View>
+
+                                                <Animated.View
+                                                    style={[
+                                                        styles.avatarEye,
+                                                        { transform: [{ scaleY: rightEyeBlink }] },
+                                                    ]}
+                                                >
+                                                    <View style={styles.avatarEyeShine} />
+                                                </Animated.View>
+                                            </View>
+
+                                            {/* Animated AI Smile */}
+                                            <Animated.View
+                                                style={[
+                                                    styles.avatarSmile,
+                                                    {
+                                                        width: mouthSmile.interpolate({
+                                                            inputRange: [0, 1],
+                                                            outputRange: [12, 25],
+                                                        }),
+                                                        height: mouthSmile.interpolate({
+                                                            inputRange: [0, 1],
+                                                            outputRange: [3, 9],
+                                                        }),
+                                                        borderBottomLeftRadius: 20,
+                                                        borderBottomRightRadius: 20,
+                                                        borderTopLeftRadius: 3,
+                                                        borderTopRightRadius: 3,
+                                                    },
+                                                ]}
+                                            />
+
+                                        </View>
+                                    </View>
+
+                                    <View style={styles.avatarOnlineDot} />
+
+                                </Animated.View>
+
+                                {/* Avatar Information */}
                                 <Text style={styles.aiPreviewTitle}>
-                                    AI AVATAR
+                                    AI INTERVIEW PARTNER
                                 </Text>
 
                                 <Text style={styles.aiPreviewText}>
-                                    Your Personal AI Interview Partner
+                                    Your Personal AI Interview Assistant
                                 </Text>
 
-                                <Text style={styles.avatarStatus}>
-                                    ● {isSpeaking ? "AI IS SPEAKING" : "LISTENING"}
-                                </Text>
+                                {/* AI Status */}
+                                <View style={styles.avatarStatusContainer}>
+
+                                    <View
+                                        style={[
+                                            styles.avatarStatusDot,
+                                            {
+                                                backgroundColor: isSpeaking
+                                                    ? "#22C55E"
+                                                    : "#8B5CF6",
+                                            },
+                                        ]}
+                                    />
+
+                                    <Text style={styles.avatarStatus}>
+                                        {isSpeaking
+                                            ? "AI IS SPEAKING"
+                                            : "READY TO LISTEN"}
+                                    </Text>
+                                </View>
                             </View>
 
                             <View style={styles.performancePreview}>
@@ -942,8 +1242,8 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
                     </View>
 
                 </ScrollView>
-            </View>
-        </SafeAreaView>
+            </View >
+        </SafeAreaView >
     );
 };
 
@@ -961,7 +1261,6 @@ const styles = StyleSheet.create({
     },
 
     // NAVBAR
-
     navbar: {
         backgroundColor: "#FFFFFF",
         paddingHorizontal: 18,
@@ -1161,7 +1460,6 @@ const styles = StyleSheet.create({
     },
 
     // HERO
-
     hero: {
         padding: 20,
         paddingTop: 38,
@@ -1213,7 +1511,6 @@ const styles = StyleSheet.create({
     },
 
     // STUDIO
-
     studioCard: {
         backgroundColor: "#FFFFFF",
         borderRadius: 18,
@@ -1276,96 +1573,6 @@ const styles = StyleSheet.create({
         fontWeight: "800",
         marginVertical: 7,
     },
-    aiPreview: {
-        alignItems: "center",
-        justifyContent: "center",
-        paddingVertical: 28,
-        paddingHorizontal: 18,
-        borderRadius: 22,
-        backgroundColor: "#EEF2FF",
-        borderWidth: 1,
-        borderColor: "#C7D2FE",
-        marginVertical: 15,
-    },
-
-    avatarGlow: {
-        width: 110,
-        height: 110,
-        borderRadius: 55,
-        backgroundColor: "#C7D2FE",
-        alignItems: "center",
-        justifyContent: "center",
-        marginBottom: 16,
-    },
-
-    avatarFace: {
-        width: 82,
-        height: 82,
-        borderRadius: 28,
-        backgroundColor: "#6257D9",
-        alignItems: "center",
-        justifyContent: "center",
-        borderWidth: 3,
-        borderColor: "#FFFFFF",
-    },
-
-    avatarEyes: {
-        flexDirection: "row",
-        gap: 18,
-        marginTop: 5,
-    },
-
-    avatarEye: {
-        width: 9,
-        height: 12,
-        borderRadius: 6,
-        backgroundColor: "#FFFFFF",
-    },
-
-    avatarSmile: {
-        width: 23,
-        height: 12,
-        borderRadius: 12,
-        backgroundColor: "#FFFFFF",
-        marginTop: 10,
-    },
-
-    aiPreviewTitle: {
-        fontSize: 18,
-        fontWeight: "900",
-        color: "#3730A3",
-        letterSpacing: 2,
-    },
-
-    aiPreviewText: {
-        fontSize: 13,
-        color: "#475569",
-        marginTop: 6,
-        textAlign: "center",
-    },
-
-    avatarStatus: {
-        fontSize: 10,
-        fontWeight: "800",
-        color: "#059669",
-        marginTop: 12,
-        letterSpacing: 1,
-    },
-    // aiPreviewIcon: {
-    //     fontSize: 42,
-    //     color: "#9333EA",
-    // },
-    // aiPreviewTitle: {
-    //     color: "#7E22CE",
-    //     fontSize: 13,
-    //     fontWeight: "900",
-    //     marginTop: 6,
-    // },
-    // aiPreviewText: {
-    //     color: "#64748B",
-    //     marginTop: 5,
-    //     fontSize: 12,
-    // },
     performancePreview: {
         backgroundColor: "#F0FDFA",
         padding: 14,
@@ -1388,7 +1595,6 @@ const styles = StyleSheet.create({
     },
 
     // SECTIONS
-
     section: {
         paddingHorizontal: 18,
         paddingTop: 37,
@@ -1410,7 +1616,6 @@ const styles = StyleSheet.create({
     },
 
     // FEATURE CARDS
-
     featureCard: {
         backgroundColor: "#FFFFFF",
         padding: 19,
@@ -1445,7 +1650,6 @@ const styles = StyleSheet.create({
     },
 
     // STEPS
-
     stepCard: {
         backgroundColor: "#FFFFFF",
         padding: 16,
@@ -1476,7 +1680,6 @@ const styles = StyleSheet.create({
     },
 
     // REVIEWS
-
     loader: {
         marginVertical: 25,
     },
@@ -1531,7 +1734,6 @@ const styles = StyleSheet.create({
     },
 
     // CONTACT
-
     contactCard: {
         backgroundColor: "#ECFEFF",
         padding: 20,
@@ -1553,7 +1755,6 @@ const styles = StyleSheet.create({
     },
 
     // FOOTER
-
     footer: {
         backgroundColor: "#312E81",
         padding: 26,
@@ -1596,6 +1797,197 @@ const styles = StyleSheet.create({
         textAlign: "center",
         lineHeight: 18,
     },
+
+    // AI PREVIEW
+    aiPreview: {
+        alignItems: "center",
+        justifyContent: "center",
+        paddingVertical: 28,
+        paddingHorizontal: 20,
+        borderRadius: 24,
+        backgroundColor: "#F5F3FF",
+        borderWidth: 1,
+        borderColor: "#DDD6FE",
+        overflow: "hidden",
+    },
+    avatarContainer: {
+        width: 190,
+        height: 190,
+        alignItems: "center",
+        justifyContent: "center",
+        marginBottom: 18,
+    },
+    avatarOuterGlow: {
+        position: "absolute",
+        width: 165,
+        height: 165,
+        borderRadius: 90,
+        backgroundColor: "#C4B5FD",
+        shadowColor: "#818CF8",
+        shadowOpacity: 0.5,
+        shadowRadius: 25,
+        shadowOffset: { width: 0, height: 0 },
+        elevation: 8,
+    },
+    soundRing: {
+        position: "absolute",
+        width: 140,
+        height: 140,
+        borderRadius: 75,
+        borderWidth: 2,
+        borderColor: "#8B5CF6",
+    },
+    avatarStar: {
+        position: "absolute",
+        color: "#8B5CF6",
+        fontSize: 23,
+        fontWeight: "bold",
+        zIndex: 10,
+    },
+    starOne: {
+        top: 12,
+        left: 35,
+    },
+    starTwo: {
+        top: 38,
+        right: 12,
+        fontSize: 20,
+    },
+    starThree: {
+        bottom: 28,
+        left: 12,
+        fontSize: 25,
+    },
+    starFour: {
+        bottom: 8,
+        right: 42,
+        fontSize: 17,
+    },
+    avatarGlow: {
+        width: 122,
+        height: 122,
+        borderRadius: 65,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#8B5CF6",
+        borderWidth: 3,
+        borderColor: "#C4B5FD",
+        elevation: 10,
+        shadowColor: "#8B5CF6",
+        shadowOpacity: 0.35,
+        shadowRadius: 18,
+        shadowOffset: {
+            width: 0,
+            height: 5,
+        },
+    },
+    avatarFace: {
+        width: 105,
+        height: 105,
+        borderRadius: 55,
+        backgroundColor: "#FFFFFF",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    avatarBrows: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 24,
+        marginBottom: 5,
+    },
+    avatarBrowLeft: {
+        width: 17,
+        height: 8,
+        borderTopWidth: 3,
+        borderColor: "#8B5CF6",
+        borderTopLeftRadius: 18,
+        borderTopRightRadius: 18,
+        transform: [{ rotate: "-5deg" }],
+    },
+    avatarBrowRight: {
+        width: 17,
+        height: 8,
+        borderTopWidth: 3,
+        borderColor: "#8B5CF6",
+        borderTopLeftRadius: 18,
+        borderTopRightRadius: 18,
+        transform: [{ rotate: "5deg" }],
+    },
+    avatarEyes: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 25,
+    },
+    avatarEye: {
+        width: 12,
+        height: 17,
+        borderRadius: 10,
+        backgroundColor: "#5B35C5",
+        alignItems: "flex-start",
+        justifyContent: "flex-start",
+        overflow: "hidden",
+    },
+    avatarEyeShine: {
+        width: 4,
+        height: 4,
+        borderRadius: 5,
+        backgroundColor: "#FFFFFF",
+        marginTop: 3,
+        marginLeft: 2,
+    },
+    avatarSmile: {
+        backgroundColor: "#8B5CF6",
+        marginTop: 15,
+        alignSelf: "center",
+    },
+    avatarOnlineDot: {
+        position: "absolute",
+        right: 23,
+        bottom: 24,
+        width: 18,
+        height: 18,
+        borderRadius: 10,
+        backgroundColor: "#22C55E",
+        borderWidth: 3,
+        borderColor: "#F5F3FF",
+    },
+    aiPreviewTitle: {
+        fontSize: 19,
+        fontWeight: "800",
+        color: "#312E55",
+        letterSpacing: 1.2,
+        textAlign: "center",
+    },
+    aiPreviewText: {
+        fontSize: 12,
+        color: "#77718F",
+        marginTop: 7,
+        textAlign: "center",
+    },
+    avatarStatusContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginTop: 18,
+        paddingHorizontal: 15,
+        paddingVertical: 9,
+        borderRadius: 20,
+        backgroundColor: "#EDE9FE",
+        gap: 8,
+    },
+    avatarStatus: {
+        fontSize: 10,
+        fontWeight: "800",
+        color: "#6D4AFF",
+        letterSpacing: 1,
+    },
+    avatarStatusDot: {
+        width: 8,
+        height: 8,
+        borderRadius: 5,
+    },
+
 });
 
 export default HomeScreen;
