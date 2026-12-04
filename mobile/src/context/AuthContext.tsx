@@ -44,9 +44,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    // ==========================================
     // RESTORE LOGIN SESSION
-    // ==========================================
     const restoreSession = useCallback(async () => {
         try {
             const token =
