@@ -15,6 +15,7 @@ users = None
 interviews = None
 problem_reports = None
 activity_logs = None
+certificates = None
 
 # MONGODB CONNECTION
 try:
@@ -36,6 +37,9 @@ try:
     interviews = db["interviews"]
     problem_reports = db["problem_reports"]
     activity_logs = db["activity_logs"]
+    certificates = db["certificates"]
+
+    certificates.create_index([("certificate_id", 1)], unique=True, sparse=True)
 
     # ACTIVITY LOGS INDEXES
     activity_logs.create_index([("user_id", 1), ("created_at", -1)])
@@ -54,3 +58,4 @@ except Exception as e:
     interviews = None
     problem_reports = None
     activity_logs = None
+    certificates = None

@@ -5,7 +5,7 @@ from datetime import datetime
 from google import genai
 from bson import ObjectId
 from dotenv import load_dotenv
-from database import interviews, users, activity_logs
+from database import interviews, users
 from utils.pdf_generator import generate_interview_pdf
 from utils.email_service import send_interview_report_email
 from utils.activity_logger import log_activity

@@ -833,49 +833,58 @@
     opacity: 0.6;
 }
 
-.action-card:nth-child(1) {
+.action-card:nth-child(6n + 1) {
     background: linear-gradient(135deg, #ffffff, #eeeaff);
     border: 1px solid #d8d1ff;
 }
 
-.action-card:nth-child(1)::after {
+.action-card:nth-child(6n + 1)::after {
     background: #d2cbff;
 }
 
-.action-card:nth-child(2) {
+.action-card:nth-child(6n + 2) {
     background: linear-gradient(135deg, #ffffff, #e8f3ff);
     border: 1px solid #cce2ff;
 }
 
-.action-card:nth-child(2)::after {
+.action-card:nth-child(6n + 2)::after {
     background: #c9e2ff;
 }
 
-.action-card:nth-child(3) {
+.action-card:nth-child(6n + 3) {
     background: linear-gradient(135deg, #ffffff, #e5f8ee);
     border: 1px solid #c9ecd9;
 }
 
-.action-card:nth-child(3)::after {
+.action-card:nth-child(6n + 3)::after {
     background: #c5edd7;
 }
 
-.action-card:nth-child(4) {
+.action-card:nth-child(6n + 4) {
     background: linear-gradient(135deg, #ffffff, #fff0da);
     border: 1px solid #f1ddbd;
 }
 
-.action-card:nth-child(4)::after {
+.action-card:nth-child(6n + 4)::after {
     background: #ffe1b5;
 }
 
-.action-card:nth-child(5) {
+.action-card:nth-child(6n + 5) {
     background: linear-gradient(135deg, #ffffff, #ffe8f3);
     border: 1px solid #f5c6df;
 }
 
-.action-card:nth-child(5)::after {
+.action-card:nth-child(6n + 5)::after {
     background: #ffc6e2;
+}
+
+.action-card:nth-child(6n + 6) {
+    background: linear-gradient(135deg, #ffffff, #e0f7fa);
+    border: 1px solid #b9e6eb;
+}
+
+.action-card:nth-child(6n + 6)::after {
+    background: #a8e1e8;
 }
 
 .action-card:hover {

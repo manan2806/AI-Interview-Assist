@@ -16,6 +16,7 @@ from routes.announcements_routes import admin_announcements_bp, user_announcemen
 from routes.reviews_routes import reviews_bp
 from routes.reports_routes import reports_bp
 from routes.activity_logs_routes import activity_logs_bp
+from routes.certificates_routes import certificates_bp
 
 
 def create_app():
@@ -63,6 +64,7 @@ def create_app():
     app.register_blueprint(reviews_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(activity_logs_bp)
+    app.register_blueprint(certificates_bp)
 
     @app.route("/api/download/latest-apk", methods=["GET"])
     def download_latest_apk():

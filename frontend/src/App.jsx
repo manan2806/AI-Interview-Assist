@@ -24,6 +24,7 @@ import Support from "./pages/User/Support";
 import Settings from "./pages/User/Settings";
 import Announcements from "./pages/User/Announcements";
 import Reviews from "./pages/User/Reviews";
+import Certificates from "./pages/User/Certificates";
 
 // Admin Pages
 import AdminDashboard from "./pages/Admin/AdminDashboard";
@@ -184,6 +185,12 @@ function App() {
                     <Route
                         path="/reviews"
                         element={<Reviews />}
+                    />
+
+                    {/* My Certificates */}
+                    <Route
+                        path="/certificates"
+                        element={<Certificates />}
                     />
                 </Route>
 

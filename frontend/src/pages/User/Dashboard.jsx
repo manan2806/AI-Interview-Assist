@@ -380,6 +380,15 @@ function Dashboard() {
                                 <span>Interview History</span>
                             </Link>
 
+                            {/* MY CERTIFICATES */}
+                            <Link
+                                to="/certificates"
+                                onClick={() => setMobileMenuOpen(false)}
+                            >
+                                <span>🏆</span>
+                                <span>My Certificates</span>
+                            </Link>
+
                             {/* WRITE A REVIEW */}
                             <Link
                                 to="/reviews"
@@ -866,6 +875,24 @@ function Dashboard() {
                             <span className="arrow">→</span>
                         </Link>
 
+                        {/* MY CERTIFICATES */}
+
+                        <Link
+                            to="/certificates"
+                            className="action-card"
+                        >
+                            <div className="action-icon">🏆</div>
+
+                            <div>
+                                <h3>My Certificates</h3>
+
+                                <p>
+                                    View, download and verify your completed interview certificates.
+                                </p>
+                            </div>
+
+                            <span className="arrow">→</span>
+                        </Link>
 
                         {/* WRITE A REVIEW */}
                         <Link
