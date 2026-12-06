@@ -29,6 +29,7 @@
 ✅ STEP 26 — Activity Logs API
 ✅ STEP 27 — Reports & Analytics API
 ✅ STEP 29 — Forgot Password / Email Recovery
+✅ STEP 30 — Verified Certificate Generation System With QR Code
 
 
 *** Frontend ***
@@ -64,7 +65,9 @@
 ✅ 30. Home Page
 ✅ 31. Ratings Management Page (User)
 ✅ 32. Forgot Password UI
-33. Final UI Polish + Testing
+✅ 33. Verified Certificates Page
+✅ 34. Public Certificate Verification Page
+35. Final UI Polish + Testing
 
 *** Mobile App Development ***
 ✅ 1. Expo React Native Project Setup
@@ -93,6 +96,7 @@
 ✅ 24. APK Build Through EAS
 ✅ 25. Offline / Internet Connectivity Handling
 ✅ 26. Latest Version Update Notification
+27. Certificate Viewing + PDF Download + QR Verification
 
 *** Deployment & Production ***
 ✅ 1. GitHub Repository Management

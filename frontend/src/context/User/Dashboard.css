@@ -921,6 +921,14 @@
     background: #ffe7c2;
 }
 
+.action-card:nth-child(5) .action-icon {
+    background: #f3d9eb;
+}
+
+.action-card:nth-child(6) .action-icon {
+    background: #d5eef1;
+}
+
 .action-card>div:last-of-type {
     position: relative;
     z-index: 2;
@@ -1480,6 +1488,15 @@ html[data-theme="dark"] .action-card:nth-child(5) {
     border: 1px solid #9d4f7d;
 }
 
+[data-theme="dark"] .action-card:nth-child(6n + 6) {
+    background: linear-gradient(135deg, #263b42, #203b43);
+    border: 1px solid #38616a;
+}
+
+[data-theme="dark"] .action-card:nth-child(6n + 6)::after {
+    background: #376b75;
+}
+
 html[data-theme="dark"] .action-card:nth-child(1) .action-icon {
     background: #6d5bc4;
     color: #ffffff;
@@ -1502,6 +1519,11 @@ html[data-theme="dark"] .action-card:nth-child(4) .action-icon {
 
 html[data-theme="dark"] .action-card:nth-child(5) .action-icon {
     background: #c45b9a;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .action-card:nth-child(6n + 6) .action-icon {
+    background: #376b75;
     color: #ffffff;
 }
 
