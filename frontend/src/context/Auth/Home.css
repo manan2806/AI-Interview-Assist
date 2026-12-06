@@ -1490,6 +1490,23 @@ html {
         gap: 8px;
     }
 
+    /* Mobile Install App Button - Green Theme */
+    .home-nav-links .home-install-btn {
+        background: linear-gradient(135deg, #16a36a, #087f50);
+        box-shadow: 0 5px 14px rgba(22, 163, 106, 0.22);
+    }
+
+    /* Mobile Install App Hover / Active */
+    .home-nav-links .home-install-btn:hover,
+    .home-nav-links .home-install-btn:focus,
+    .home-nav-links .home-install-btn:active {
+        background: linear-gradient(135deg, #108b5a, #066b43) !important;
+        color: #ffffff !important;
+        border-color: transparent;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(22, 163, 106, 0.32);
+    }
+
     .home-nav-links .home-install-icon {
         font-size: 19px;
         line-height: 1;
