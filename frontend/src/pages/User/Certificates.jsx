@@ -421,7 +421,10 @@ function Certificates() {
                     </button>
 
                     {showCertificateRules && (
-                        <div className="certificate-rules-content">
+                        <div
+                            id="certificate-rules-content"
+                            className="certificate-rules-content"
+                        >
                             <div className="certificate-rules-grid">
 
                                 <div className="certificate-rule-card rule-success">

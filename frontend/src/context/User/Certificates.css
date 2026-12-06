@@ -152,6 +152,29 @@
 }
 
 .certificates-page .certificate-rules-content {
+    animation: certificateRulesOpen 0.35s ease both;
+    transform-origin: top;
+}
+
+@keyframes certificateRulesOpen {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .certificates-page .certificate-rules-content {
+        animation: none;
+    }
+}
+
+.certificates-page .certificate-rules-content {
     padding: 0 22px 22px;
     animation: certificateRulesOpen 0.25s ease;
 }
@@ -181,16 +204,19 @@
 }
 
 .certificates-page .certificate-rule-card.rule-success {
+    margin-top: 10px;
     background: #f0faf5;
     border-color: #d6eddf;
 }
 
 .certificates-page .certificate-rule-card.rule-danger {
+    margin-top: 10px;
     background: #fff4f3;
     border-color: #f3dddd;
 }
 
 .certificates-page .certificate-rule-card.rule-info {
+    margin-top: 10px;
     background: #f7f2ff;
     border-color: #e7dcf8;
 }

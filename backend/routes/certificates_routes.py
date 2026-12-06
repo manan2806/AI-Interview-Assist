@@ -18,6 +18,8 @@ from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
 from reportlab.graphics import renderPDF
 
+FRONTEND_URL = "https://nextcandidate.vercel.app"
+
 from database import interviews, users, certificates
 
 certificates_bp = Blueprint("certificates_bp", __name__)
@@ -89,15 +91,47 @@ def generate_certificate_pdf(certificate):
         stroke=1,
     )
 
-    # DECORATIVE CORNERS
-    for x, y in [
-        (19 * mm, 19 * mm),
-        (page_width - 19 * mm, 19 * mm),
-        (19 * mm, page_height - 19 * mm),
-        (page_width - 19 * mm, page_height - 19 * mm),
-    ]:
+    # PREMIUM DECORATIVE CORNER ORNAMENTS
+    pdf.saveState()
+    pdf.setStrokeColor(soft_gold)
+    pdf.setLineWidth(1.2)
+
+    x = 19 * mm
+    y = page_height - 19 * mm
+
+    path = pdf.beginPath()
+    path.moveTo(x + 1 * mm, y - 10 * mm)
+    path.curveTo(
+        x + 1 * mm, y - 2 * mm, x + 2 * mm, y - 1 * mm, x + 10 * mm, y - 1 * mm
+    )
+    pdf.drawPath(path)
+
+    path = pdf.beginPath()
+    path.moveTo(x + 3 * mm, y - 7 * mm)
+    path.curveTo(x + 4 * mm, y - 3 * mm, x + 5 * mm, y - 3 * mm, x + 7 * mm, y - 3 * mm)
+    pdf.drawPath(path)
+
+    x = page_width - 19 * mm
+    y = page_height - 19 * mm
+
+    path = pdf.beginPath()
+    path.moveTo(x - 1 * mm, y - 10 * mm)
+    path.curveTo(
+        x - 1 * mm, y - 2 * mm, x - 2 * mm, y - 1 * mm, x - 10 * mm, y - 1 * mm
+    )
+    pdf.drawPath(path)
+
+    path = pdf.beginPath()
+    path.moveTo(x - 3 * mm, y - 7 * mm)
+    path.curveTo(x - 4 * mm, y - 3 * mm, x - 5 * mm, y - 3 * mm, x - 7 * mm, y - 3 * mm)
+    pdf.drawPath(path)
+
+    # BOTTOM CORNER ACCENTS
+    for x in [19 * mm, page_width - 19 * mm]:
         pdf.setFillColor(soft_gold)
-        pdf.circle(x, y, 2.2 * mm, fill=1, stroke=0)
+        pdf.circle(x, 19 * mm, 2.2 * mm, fill=1, stroke=0)
+
+    pdf.restoreState()
 
     # TOP BRANDING
     pdf.setFillColor(lavender)
@@ -154,9 +188,15 @@ def generate_certificate_pdf(certificate):
     )
 
     # ACHIEVEMENT PARAGRAPH
+    try:
+        overall_score = float(certificate.get("overall_score", 0))
+    except (ValueError, TypeError):
+        overall_score = 0
+
     achievement_text = (
         f"for successfully completing an "
-        f"<b>AI-Powered Interview in the role of {safe_role}</b>. "
+        f"<b>AI-Powered Interview in the role of {safe_role}</b> "
+        f"with an overall score of <b>{overall_score:g}%</b>. "
         "This achievement recognizes the candidate's knowledge, "
         "confidence, dedication, and active participation throughout "
         "the interview process."
@@ -186,36 +226,20 @@ def generate_certificate_pdf(certificate):
         page_height - 95 * mm - paragraph_height,
     )
 
-    # SCORE BADGE
-    badge_x = page_width / 2
-    badge_y = 43 * mm
-    pdf.setFillColor(light_lavender)
-    pdf.circle(badge_x, badge_y, 15 * mm, fill=1, stroke=0)
-    pdf.setStrokeColor(soft_gold)
-    pdf.setLineWidth(1.5)
-    pdf.circle(badge_x, badge_y, 15 * mm, fill=0, stroke=1)
+    # LEFT COLUMN - CERTIFICATE ID & ISSUE DATE
+    left_label_x = 25 * mm
+    left_value_x = 50 * mm
 
-    try:
-        overall_score = float(certificate.get("overall_score", 0))
-    except (ValueError, TypeError):
-        overall_score = 0
-
-    pdf.setFillColor(lavender)
-    pdf.setFont("Helvetica-Bold", 18)
-    pdf.drawCentredString(badge_x, badge_y + 1 * mm, f"{overall_score:g}%")
-    pdf.setFillColor(muted_text)
-    pdf.setFont("Helvetica-Bold", 7)
-    pdf.drawCentredString(badge_x, badge_y - 5 * mm, "SCORE")
-
-    # LEFT FOOTER - CERTIFICATE ID
+    # CERTIFICATE ID
     pdf.setFillColor(dark_text)
     pdf.setFont("Helvetica-Bold", 8)
-    pdf.drawString(25 * mm, 35 * mm, "CERTIFICATE ID")
+    pdf.drawString(left_label_x, 36 * mm, "CERTIFICATE ID:")
+
     pdf.setFillColor(muted_text)
     pdf.setFont("Helvetica", 9)
-    pdf.drawString(25 * mm, 29 * mm, str(certificate.get("certificate_id", "")))
+    pdf.drawString(left_value_x, 36 * mm, str(certificate.get("certificate_id", "")))
 
-    # RIGHT FOOTER - ISSUE DATE
+    # DATE OF ISSUE
     issued_at = certificate.get("issued_at")
 
     if isinstance(issued_at, datetime):
@@ -225,10 +249,84 @@ def generate_certificate_pdf(certificate):
 
     pdf.setFillColor(dark_text)
     pdf.setFont("Helvetica-Bold", 8)
-    pdf.drawRightString(page_width - 25 * mm, 35 * mm, "DATE OF ISSUE")
+    pdf.drawString(left_label_x, 27 * mm, "DATE OF ISSUE:")
+
     pdf.setFillColor(muted_text)
     pdf.setFont("Helvetica", 9)
-    pdf.drawRightString(page_width - 25 * mm, 29 * mm, issue_date)
+    pdf.drawString(left_value_x, 27 * mm, issue_date)
+
+    # CENTER COLUMN - AUTHORIZED SIGNATORY
+    signature_x = page_width / 2
+    signature_y = 33 * mm
+    pdf.saveState()
+    pdf.setStrokeColor(lavender)
+    pdf.setLineWidth(1.1)
+    signature_path = pdf.beginPath()
+    signature_path.moveTo(signature_x - 12 * mm, signature_y + 1 * mm)
+    signature_path.curveTo(
+        signature_x - 7 * mm,
+        signature_y + 9 * mm,
+        signature_x - 5 * mm,
+        signature_y - 5 * mm,
+        signature_x,
+        signature_y + 3 * mm,
+    )
+
+    signature_path.curveTo(
+        signature_x + 3 * mm,
+        signature_y + 8 * mm,
+        signature_x + 2 * mm,
+        signature_y - 3 * mm,
+        signature_x + 8 * mm,
+        signature_y + 2 * mm,
+    )
+
+    pdf.drawPath(signature_path)
+
+    # SIGNATURE UNDERLINE
+    pdf.setStrokeColor(soft_gold)
+    pdf.setLineWidth(0.8)
+    pdf.line(signature_x - 15 * mm, 30 * mm, signature_x + 15 * mm, 30 * mm)
+
+    # SIGNATORY LABEL
+    pdf.setFillColor(lavender)
+    pdf.setFont("Helvetica-Bold", 6.5)
+    pdf.drawCentredString(signature_x, 24 * mm, "AUTHORIZED SIGNATORY")
+    pdf.restoreState()
+
+    # RIGHT COLUMN - QR CODE ONLY
+    certificate_id = certificate.get("certificate_id", "")
+    verification_url = f"{FRONTEND_URL}/verify-certificate/{certificate_id}"
+    qr_code = QrCodeWidget(verification_url)
+    qr_bounds = qr_code.getBounds()
+    qr_width = qr_bounds[2] - qr_bounds[0]
+    qr_height = qr_bounds[3] - qr_bounds[1]
+    qr_size = 21 * mm
+    qr_drawing = Drawing(
+        qr_size,
+        qr_size,
+        transform=[
+            qr_size / qr_width,
+            0,
+            0,
+            qr_size / qr_height,
+            0,
+            0,
+        ],
+    )
+    qr_drawing.add(qr_code)
+
+    # BOTTOM RIGHT POSITION
+    qr_x = page_width - 49 * mm
+    qr_y = 27 * mm
+
+    renderPDF.draw(qr_drawing, pdf, qr_x, qr_y)
+
+    # QR CODE LABEL
+    pdf.setFillColor(lavender)
+    pdf.setFont("Helvetica-Bold", 6)
+
+    pdf.drawCentredString(qr_x + qr_size / 2, 24 * mm, "VERIFY CERTIFICATE")
 
     # FOOTER BRAND LINE
     pdf.setStrokeColor(colors.HexColor("#D8C9EE"))
@@ -542,5 +640,80 @@ def download_certificate(certificate_id):
 
         return (
             jsonify({"success": False, "message": "Unable to download certificate"}),
+            500,
+        )
+
+
+# ==========================================
+# PUBLIC CERTIFICATE VERIFICATION
+# ==========================================
+@certificates_bp.route("/api/certificates/verify/<certificate_id>", methods=["GET"])
+def verify_certificate(certificate_id):
+
+    try:
+        certificate = certificates.find_one({"certificate_id": certificate_id})
+
+        # CERTIFICATE NOT FOUND
+        if not certificate:
+            return (
+                jsonify(
+                    {
+                        "success": True,
+                        "valid": False,
+                        "status": "invalid",
+                        "message": "No certificate was found with the provided Certificate ID. Please verify the ID and try again.",
+                    }
+                ),
+                404,
+            )
+
+        # CHECK CERTIFICATE STATUS
+        certificate_status = certificate.get("status", "invalid")
+
+        if certificate_status != "issued":
+            return (
+                jsonify(
+                    {
+                        "success": True,
+                        "valid": False,
+                        "status": certificate_status,
+                        "message": "This certificate is not valid",
+                    }
+                ),
+                200,
+            )
+
+        issued_at = certificate.get("issued_at")
+
+        if isinstance(issued_at, datetime):
+            issued_at = issued_at.isoformat()
+        else:
+            issued_at = str(issued_at or "")
+
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "valid": True,
+                    "status": "issued",
+                    "message": "Certificate verified successfully",
+                    "certificate": {
+                        "certificate_id": certificate.get("certificate_id"),
+                        "candidate_name": certificate.get("candidate_name"),
+                        "job_role": certificate.get("job_role"),
+                        "overall_score": certificate.get("overall_score"),
+                        "performance_level": certificate.get("performance_level"),
+                        "issued_at": issued_at,
+                    },
+                }
+            ),
+            200,
+        )
+
+    except Exception as e:
+        print("Certificate Verification Error:", str(e))
+
+        return (
+            jsonify({"success": False, "message": "Unable to verify certificate"}),
             500,
         )

@@ -39,6 +39,9 @@ import AdminReports from "./pages/Admin/AdminReports";
 import AdminActivityLogs from "./pages/Admin/AdminActivityLogs";
 import AdminUpdateEmails from "./pages/Admin/AdminUpdateEmails";
 
+// Verifications
+import VerifyCertificate from "./pages/VerifyCertificate";
+
 // Routes
 import ProtectedRoute from "./routes/ProtectedRoute";
 
@@ -103,6 +106,17 @@ function App() {
                 <Route
                     path="/reset-password"
                     element={<ResetPassword />}
+                />
+
+                {/* Public Certificate Verification */}
+                <Route
+                    path="/verify-certificate/:certificateId"
+                    element={<VerifyCertificate />}
+                />
+
+                <Route
+                    path="/verify-certificate"
+                    element={<VerifyCertificate />}
                 />
 
                 {/* ==================================
