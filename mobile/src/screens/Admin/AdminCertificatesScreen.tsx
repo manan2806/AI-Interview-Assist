@@ -102,6 +102,9 @@ const AdminCertificatesScreen = () => {
     const [detailsLoading, setDetailsLoading] = useState(false);
     const [updatingId, setUpdatingId] = useState("");
 
+    const [pageSize, setPageSize] = useState(10);
+    const [currentPage, setCurrentPage] = useState(1);
+
     // ==========================================
     // FETCH CERTIFICATES
     // ==========================================
@@ -252,6 +255,38 @@ const AdminCertificatesScreen = () => {
         dateFilter,
         sortBy,
     ]);
+
+    // ==========================================
+    // PAGINATION
+    // ==========================================
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [search, statusFilter, performanceFilter, dateFilter, pageSize]);
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredCertificates.length / pageSize)
+    );
+
+    const startItem =
+        filteredCertificates.length === 0
+            ? 0
+            : (currentPage - 1) * pageSize + 1;
+
+    const endItem = Math.min(
+        currentPage * pageSize,
+        filteredCertificates.length
+    );
+
+    const paginatedCertificates = useMemo(() => {
+        const startIndex = (currentPage - 1) * pageSize;
+
+        return filteredCertificates.slice(
+            startIndex,
+            startIndex + pageSize
+        );
+    }, [filteredCertificates, currentPage, pageSize]);
 
     // ==========================================
     // ACTIVE FILTERS
@@ -590,6 +625,12 @@ const AdminCertificatesScreen = () => {
             borderColor: colors.border,
             padding: 16,
         },
+        recordsHeader: {
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+        },
         recordsTitle: {
             color: colors.text,
             fontSize: 18,
@@ -600,6 +641,29 @@ const AdminCertificatesScreen = () => {
             fontSize: 12,
             marginTop: 5,
             marginBottom: 15,
+        },
+        recordsToolbar: {
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+            marginTop: 5,
+            marginBottom: 12,
+        },
+        smallPaginationPicker: {
+            width: 85,
+            height: 42,
+            backgroundColor: colors.input,
+            borderWidth: 1,
+            borderColor: colors.border,
+            borderRadius: 8,
+            overflow: "hidden",
+            justifyContent: "center",
+        },
+        smallPicker: {
+            color: colors.text,
+            height: 60,
+            width: "100%",
         },
         searchInput: {
             backgroundColor: colors.input,
@@ -721,6 +785,64 @@ const AdminCertificatesScreen = () => {
             textAlign: "center",
             marginTop: 7,
             lineHeight: 19,
+        },
+        paginationContainer: {
+            backgroundColor: colors.card,
+            borderWidth: 1,
+            borderColor: colors.border,
+            borderRadius: 12,
+            padding: 14,
+            marginTop: 5,
+            marginBottom: 15,
+        },
+
+        paginationLabel: {
+            color: colors.text,
+            fontSize: 12,
+            fontWeight: "700",
+            marginBottom: 7,
+        },
+
+        paginationPicker: {
+            backgroundColor: colors.input,
+            borderWidth: 1,
+            borderColor: colors.border,
+            borderRadius: 9,
+            overflow: "hidden",
+        },
+
+        paginationInfo: {
+            color: colors.muted,
+            fontSize: 12,
+            fontWeight: "600",
+            textAlign: "center",
+            marginVertical: 13,
+        },
+
+        paginationButtons: {
+            flexDirection: "row",
+            justifyContent: "space-between",
+            gap: 10,
+        },
+
+        pageButton: {
+            flex: 1,
+            backgroundColor: colors.header,
+            paddingVertical: 11,
+            borderRadius: 9,
+            alignItems: "center",
+            borderWidth: 1,
+            borderColor: colors.border,
+        },
+
+        disabledPageButton: {
+            opacity: 0.4,
+        },
+
+        pageButtonText: {
+            color: colors.primary,
+            fontSize: 12,
+            fontWeight: "700",
         },
         loadingContainer: {
             paddingVertical: 35,
@@ -1139,14 +1261,33 @@ const AdminCertificatesScreen = () => {
                 {/* CERTIFICATE RECORDS */}
 
                 <View style={styles.recordsCard}>
-                    <Text style={styles.recordsTitle}>
-                        Certificate Records
-                    </Text>
+                    <View style={styles.recordsHeader}>
+                        <Text style={styles.recordsTitle}>
+                            Certificate Records
+                        </Text>
+
+                        <View style={styles.smallPaginationPicker}>
+                            <Picker
+                                selectedValue={pageSize}
+                                onValueChange={(value) => {
+                                    setPageSize(Number(value));
+                                    setCurrentPage(1);
+                                }}
+                                style={styles.smallPicker}
+                                dropdownIconColor={colors.text}
+                            >
+                                <Picker.Item label="10" value={10} />
+                                <Picker.Item label="20" value={20} />
+                                <Picker.Item label="50" value={50} />
+                                <Picker.Item label="100" value={100} />
+                            </Picker>
+                        </View>
+                    </View>
 
                     <Text style={styles.recordsSubtitle}>
                         {loading
                             ? "Loading certificates..."
-                            : `${filteredCertificates.length} out of ${certificates.length} results`}
+                            : `Showing ${startItem}-${endItem} of ${filteredCertificates.length} records`}
                     </Text>
 
                     <TextInput
@@ -1223,7 +1364,7 @@ const AdminCertificatesScreen = () => {
                         </View>
                     ) : (
                         <FlatList
-                            data={filteredCertificates}
+                            data={paginatedCertificates}
                             renderItem={renderCertificate}
                             keyExtractor={(item, index) =>
                                 item.certificate_id || String(index)
@@ -1231,6 +1372,45 @@ const AdminCertificatesScreen = () => {
                             scrollEnabled={false}
                             removeClippedSubviews={false}
                         />
+                    )}
+
+                    {/* PAGINATION */}
+                    {!loading && filteredCertificates.length > 0 && (
+                        <View style={styles.paginationButtons}>
+                            <TouchableOpacity
+                                style={[
+                                    styles.pageButton,
+                                    currentPage <= 1 && styles.disabledPageButton,
+                                ]}
+                                disabled={currentPage <= 1}
+                                onPress={() =>
+                                    setCurrentPage((previous) => previous - 1)
+                                }
+                            >
+                                <Text style={styles.pageButtonText}>
+                                    ← Previous
+                                </Text>
+                            </TouchableOpacity>
+
+                            <Text style={styles.paginationInfo}>
+                                {currentPage} / {totalPages}
+                            </Text>
+
+                            <TouchableOpacity
+                                style={[
+                                    styles.pageButton,
+                                    currentPage >= totalPages && styles.disabledPageButton,
+                                ]}
+                                disabled={currentPage >= totalPages}
+                                onPress={() =>
+                                    setCurrentPage((previous) => previous + 1)
+                                }
+                            >
+                                <Text style={styles.pageButtonText}>
+                                    Next →
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
                     )}
                 </View>
             </ScrollView>
@@ -1243,8 +1423,16 @@ const AdminCertificatesScreen = () => {
                 animationType="fade"
                 onRequestClose={() => setFilterMenuOpen(false)}
             >
-                <View style={styles.filterModalOverlay}>
-                    <View style={styles.filterModalCard}>
+                <TouchableOpacity
+                    style={styles.filterModalOverlay}
+                    activeOpacity={1}
+                    onPress={() => setFilterMenuOpen(false)}
+                >
+                    <TouchableOpacity
+                        style={styles.filterModalCard}
+                        activeOpacity={1}
+                        onPress={(event) => event.stopPropagation()}
+                    >
                         <View style={styles.filterModalHeader}>
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.modalEyebrow}>
@@ -1404,8 +1592,8 @@ const AdminCertificatesScreen = () => {
                                 </Text>
                             </TouchableOpacity>
                         </View>
-                    </View>
-                </View>
+                    </TouchableOpacity>
+                </TouchableOpacity>
             </Modal>
 
             {/* DETAILS LOADING MODAL */}
@@ -1501,7 +1689,19 @@ const AdminCertificatesScreen = () => {
                                     <Text style={styles.detailLabel}>
                                         Status
                                     </Text>
-                                    <Text style={styles.detailValue}>
+                                    <Text
+                                        style={[
+                                            styles.detailValue,
+                                            {
+                                                color:
+                                                    selectedCertificate?.status?.toLowerCase() === "issued"
+                                                        ? (isDark ? "#86EFAC" : "#16A34A")
+                                                        : selectedCertificate?.status?.toLowerCase() === "revoked"
+                                                            ? (isDark ? "#FCA5A5" : "#DC2626")
+                                                            : colors.text,
+                                            },
+                                        ]}
+                                    >
                                         {selectedCertificate?.status || "—"}
                                     </Text>
                                 </View>
