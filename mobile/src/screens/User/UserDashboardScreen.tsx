@@ -462,6 +462,16 @@ const UserDashboardScreen = ({ navigation }: any) => {
                             }}
                         />
 
+                        {/* CERTIFICATES */}
+                        <MenuItem
+                            icon="📜"
+                            title="My Certificates"
+                            onPress={() => {
+                                setMobileMenuOpen(false);
+                                navigation.navigate("Certificates");
+                            }}
+                        />
+
                         {/* WRITE REVIEW */}
                         <MenuItem
                             icon="⭐"
@@ -975,7 +985,16 @@ const UserDashboardScreen = ({ navigation }: any) => {
                     onPress={() => navigation.navigate("InterviewHistory")}
                     colors={colors}
                     styles={styles}
+                />
 
+                <QuickAction
+                    icon="📜"
+                    title="My Certificates"
+                    description="View and download your verified certificates"
+                    color="#7C3AED"
+                    onPress={() => navigation.navigate("Certificates")}
+                    colors={colors}
+                    styles={styles}
                 />
 
                 <QuickAction

@@ -14,12 +14,14 @@ import ReviewsScreen from "../screens/User/ReviewsScreen";
 import AnnouncementsScreen from "../screens/User/AnnouncementsScreen";
 import SupportScreen from "../screens/User/SupportScreen";
 import SettingsScreen from "../screens/User/SettingsScreen";
+import CertificatesScreen from "../screens/User/CertificatesScreen";
 
 export type UserStackParamList = {
     UserDashboard: undefined;
     Profile: undefined;
     ProfileImprovement: undefined;
     InterviewSetup: undefined;
+    Certificates: undefined;
 
     InterviewSession: {
         interviewId: string;
@@ -131,6 +133,11 @@ const UserNavigator = () => {
             <Stack.Screen
                 name="Settings"
                 component={SettingsScreen}
+            />
+
+            <Stack.Screen
+                name="Certificates"
+                component={CertificatesScreen}
             />
         </Stack.Navigator>
     );
