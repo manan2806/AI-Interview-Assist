@@ -1113,3 +1113,288 @@ AI Interview Assist Team
             ),
             500,
         )
+
+
+# ==================================
+# ADMIN CERTIFICATE STATISTICS
+# ==================================
+@admin_bp.route("/api/admin/certificates/stats", methods=["GET"])
+@admin_required
+def admin_certificate_stats(current_user):
+    try:
+        if db is None:
+            return (
+                jsonify({"success": False, "message": "Database is not connected."}),
+                500,
+            )
+
+        certificates_collection = db["certificates"]
+        interviews_collection = db["interviews"]
+
+        eligible_query = {
+            "status": "completed",
+            "overall_result.overall_score": {"$gte": 70},
+        }
+
+        eligible_candidates = interviews_collection.distinct("user_id", eligible_query)
+
+        stats = {
+            "total_certificates": certificates_collection.count_documents({}),
+            "issued_certificates": certificates_collection.count_documents(
+                {"status": "issued"}
+            ),
+            "revoked_certificates": certificates_collection.count_documents(
+                {"status": "revoked"}
+            ),
+            "eligible_candidates": len(eligible_candidates),
+        }
+
+        return jsonify({"success": True, "stats": stats}), 200
+
+    except Exception:
+        logging.exception("Admin certificate statistics API error")
+
+        return (
+            jsonify(
+                {"success": False, "message": "Unable to fetch certificate statistics."}
+            ),
+            500,
+        )
+
+
+# ==================================
+# ADMIN - GET ALL CERTIFICATES
+# ==================================
+@admin_bp.route("/api/admin/certificates", methods=["GET"])
+@admin_required
+def admin_get_certificates(current_user):
+    try:
+        if db is None:
+            return (
+                jsonify({"success": False, "message": "Database is not connected."}),
+                500,
+            )
+
+        certificates_collection = db["certificates"]
+        users_collection = db["users"]
+
+        records = certificates_collection.find().sort("issued_at", -1)
+
+        certificate_list = []
+
+        for certificate in records:
+            user_id = certificate.get("user_id")
+
+            user = users_collection.find_one({"user_id": user_id})
+
+            if not user:
+                user = users_collection.find_one({"_id": user_id})
+
+            issued_at = certificate.get("issued_at")
+
+            if isinstance(issued_at, datetime):
+                issued_at = issued_at.isoformat()
+            else:
+                issued_at = str(issued_at or "")
+
+            revoked_at = certificate.get("revoked_at")
+
+            if isinstance(revoked_at, datetime):
+                revoked_at = revoked_at.isoformat()
+            else:
+                revoked_at = str(revoked_at or "")
+
+            certificate_list.append(
+                {
+                    "certificate_id": certificate.get("certificate_id", ""),
+                    "user_id": user_id or "",
+                    "candidate_name": certificate.get("candidate_name", "Candidate"),
+                    "user_email": user.get("email", "") if user else "",
+                    "interview_code": certificate.get("interview_code", ""),
+                    "job_role": certificate.get("job_role", ""),
+                    "experience_level": certificate.get("experience_level", ""),
+                    "interview_type": certificate.get("interview_type", ""),
+                    "difficulty": certificate.get("difficulty", ""),
+                    "overall_score": certificate.get("overall_score", 0),
+                    "performance_level": certificate.get("performance_level", ""),
+                    "status": certificate.get("status", "invalid"),
+                    "issued_at": issued_at,
+                    "revoked_at": revoked_at,
+                }
+            )
+
+        return jsonify({"success": True, "certificates": certificate_list}), 200
+
+    except Exception:
+        logging.exception("Admin get certificates API error")
+
+        return (
+            jsonify({"success": False, "message": "Unable to retrieve certificates."}),
+            500,
+        )
+
+
+# ==================================
+# ADMIN - GET CERTIFICATE DETAILS
+# ==================================
+@admin_bp.route("/api/admin/certificates/<certificate_id>", methods=["GET"])
+@admin_required
+def admin_get_certificate_details(current_user, certificate_id):
+    try:
+        certificate = db["certificates"].find_one({"certificate_id": certificate_id})
+
+        if not certificate:
+            return jsonify({"success": False, "message": "Certificate not found."}), 404
+
+        user = db["users"].find_one({"user_id": certificate.get("user_id")})
+
+        issued_at = certificate.get("issued_at")
+        revoked_at = certificate.get("revoked_at")
+
+        return (
+            jsonify(
+                {
+                    "success": True,
+                    "certificate": {
+                        "certificate_id": certificate.get("certificate_id"),
+                        "candidate_name": certificate.get("candidate_name", ""),
+                        "user_id": certificate.get("user_id", ""),
+                        "user_email": user.get("email", "") if user else "",
+                        "interview_code": certificate.get("interview_code", ""),
+                        "job_role": certificate.get("job_role", ""),
+                        "experience_level": certificate.get("experience_level", ""),
+                        "interview_type": certificate.get("interview_type", ""),
+                        "difficulty": certificate.get("difficulty", ""),
+                        "overall_score": certificate.get("overall_score", 0),
+                        "performance_level": certificate.get("performance_level", ""),
+                        "status": certificate.get("status", "invalid"),
+                        "issued_at": (
+                            issued_at.isoformat()
+                            if isinstance(issued_at, datetime)
+                            else str(issued_at or "")
+                        ),
+                        "revoked_at": (
+                            revoked_at.isoformat()
+                            if isinstance(revoked_at, datetime)
+                            else str(revoked_at or "")
+                        ),
+                    },
+                }
+            ),
+            200,
+        )
+
+    except Exception:
+        logging.exception("Admin certificate details API error")
+
+        return (
+            jsonify(
+                {"success": False, "message": "Unable to retrieve certificate details."}
+            ),
+            500,
+        )
+
+
+# ==================================
+# ADMIN - REVOKE CERTIFICATE
+# ==================================
+@admin_bp.route("/api/admin/certificates/<certificate_id>/revoke", methods=["PATCH"])
+@admin_required
+def admin_revoke_certificate(current_user, certificate_id):
+    try:
+        certificate = db["certificates"].find_one({"certificate_id": certificate_id})
+
+        if not certificate:
+            return jsonify({"success": False, "message": "Certificate not found."}), 404
+
+        if certificate.get("status") == "revoked":
+            return (
+                jsonify(
+                    {"success": False, "message": "Certificate is already revoked."}
+                ),
+                400,
+            )
+
+        if certificate.get("status") != "issued":
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": "Only issued certificates can be revoked.",
+                    }
+                ),
+                400,
+            )
+
+        db["certificates"].update_one(
+            {"certificate_id": certificate_id},
+            {
+                "$set": {
+                    "status": "revoked",
+                    "revoked_at": datetime.utcnow(),
+                    "revoked_by": str(current_user.get("user_id", "admin")),
+                }
+            },
+        )
+
+        return (
+            jsonify({"success": True, "message": "Certificate revoked successfully."}),
+            200,
+        )
+
+    except Exception:
+        logging.exception("Admin revoke certificate API error")
+
+        return (
+            jsonify({"success": False, "message": "Unable to revoke certificate."}),
+            500,
+        )
+
+
+# ==================================
+# ADMIN - RESTORE CERTIFICATE
+# ==================================
+@admin_bp.route("/api/admin/certificates/<certificate_id>/restore", methods=["PATCH"])
+@admin_required
+def admin_restore_certificate(current_user, certificate_id):
+    try:
+        certificate = db["certificates"].find_one({"certificate_id": certificate_id})
+
+        if not certificate:
+            return jsonify({"success": False, "message": "Certificate not found."}), 404
+
+        if certificate.get("status") != "revoked":
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": "Only revoked certificates can be restored.",
+                    }
+                ),
+                400,
+            )
+
+        db["certificates"].update_one(
+            {"certificate_id": certificate_id},
+            {
+                "$set": {
+                    "status": "issued",
+                    "revoked_at": None,
+                    "restored_at": datetime.utcnow(),
+                    "restored_by": str(current_user.get("user_id", "admin")),
+                }
+            },
+        )
+
+        return (
+            jsonify({"success": True, "message": "Certificate restored successfully."}),
+            200,
+        )
+
+    except Exception:
+        logging.exception("Admin restore certificate API error")
+
+        return (
+            jsonify({"success": False, "message": "Unable to restore certificate."}),
+            500,
+        )

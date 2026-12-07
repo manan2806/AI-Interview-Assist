@@ -244,6 +244,40 @@ function Certificates() {
         });
     }, [certificates, searchTerm, filters]);
 
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredCertificates.length / pageSize)
+    );
+
+    const paginatedCertificates = useMemo(() => {
+        const startIndex = (currentPage - 1) * pageSize;
+
+        return filteredCertificates.slice(
+            startIndex,
+            startIndex + pageSize
+        );
+    }, [filteredCertificates, currentPage, pageSize]);
+
+    const pageNumbers = useMemo(() => {
+        const start = Math.max(1, currentPage - 2);
+        const end = Math.min(totalPages, currentPage + 2);
+
+        return Array.from(
+            { length: end - start + 1 },
+            (_, index) => start + index
+        );
+    }, [currentPage, totalPages]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [search, statusFilter, performanceFilter, dateFilter, sortBy, pageSize]);
+
+    useEffect(() => {
+        if (currentPage > totalPages) {
+            setCurrentPage(totalPages);
+        }
+    }, [currentPage, totalPages]);
+
     // UPDATE FILTER
     const updateFilter = (name, value) => {
         setFilters((previous) => ({

@@ -96,7 +96,7 @@
 ✅ 24. APK Build Through EAS
 ✅ 25. Offline / Internet Connectivity Handling
 ✅ 26. Latest Version Update Notification
-27. Certificate Viewing + PDF Download + QR Verification
+✅ 27. Certificate Viewing + PDF Download + QR Verification
 
 *** Deployment & Production ***
 ✅ 1. GitHub Repository Management
@@ -113,5 +113,4 @@
 2. Voice + Lip Sync + Eye Expressions
 3. Support Diff. Language
 4. Live Coding Interview (Technical roles ke liye)
-5. Certificates feature
-6. AI Resume Builder
+5. AI Resume Builder

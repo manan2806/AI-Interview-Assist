@@ -38,6 +38,7 @@ import AdminReviews from "./pages/Admin/AdminReviews";
 import AdminReports from "./pages/Admin/AdminReports";
 import AdminActivityLogs from "./pages/Admin/AdminActivityLogs";
 import AdminUpdateEmails from "./pages/Admin/AdminUpdateEmails";
+import AdminCertificates from "./pages/Admin/AdminCertificates";
 
 // Verifications
 import VerifyCertificate from "./pages/VerifyCertificate";
@@ -267,6 +268,11 @@ function App() {
                     <Route
                         path="/admin-update-emails"
                         element={<AdminUpdateEmails />}
+                    />
+
+                    <Route
+                        path="/admin-certificates"
+                        element={<AdminCertificates />}
                     />
                 </Route>
 

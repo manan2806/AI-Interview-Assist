@@ -530,6 +530,14 @@ function AdminDashboard() {
                                 </Link>
 
                                 <Link
+                                    to="/admin-certificates"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                >
+                                    <span>🎓</span>
+                                    <span>Certificate Management</span>
+                                </Link>
+
+                                <Link
                                     to="/admin-announcements"
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
@@ -798,6 +806,26 @@ function AdminDashboard() {
                                 <p>
                                     View user reviews, approve feedback, hide reviews,
                                     and manage published ratings.
+                                </p>
+                            </div>
+
+                            <span className="admin-action-arrow">→</span>
+                        </Link>
+
+                        {/* CERTIFICATE MANAGEMENT */}
+                        <Link
+                            to="/admin-certificates"
+                            className="admin-action-card"
+                        >
+                            <div className="admin-action-icon purple">
+                                🎓
+                            </div>
+
+                            <div className="admin-action-content">
+                                <h3>Certificate Management</h3>
+                                <p>
+                                    View issued certificates, manage eligible candidates,
+                                    and revoke or restore certificates.
                                 </p>
                             </div>
 

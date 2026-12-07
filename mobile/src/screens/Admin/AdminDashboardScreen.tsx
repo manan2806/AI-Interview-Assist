@@ -102,6 +102,13 @@ const adminActions = [
         background: "#DCFCE7",
     },
     {
+        title: "Certificate Management",
+        description: "View, revoke and restore user certificates.",
+        icon: "🎓",
+        color: "#8054C8",
+        background: "#F3E8FF",
+    },
+    {
         title: "Problem Reports",
         description: "Review reports and update their status.",
         icon: "📨",
@@ -350,6 +357,11 @@ const AdminDashboardScreen = () => {
 
         if (title === "Interview Management") {
             navigation.navigate("AdminInterview");
+            return;
+        }
+
+        if (title === "Certificate Management") {
+            navigation.navigate("AdminCertificates");
             return;
         }
 
@@ -1058,6 +1070,23 @@ const AdminDashboardScreen = () => {
                                     ]}
                                 >
                                     Interview Management
+                                </Text>
+                            </TouchableOpacity>
+
+                            {/* CERTIFICATE MANAGEMENT */}
+                            <TouchableOpacity
+                                style={styles.mobileMenuItem}
+                                onPress={() => handleMenuAction("Certificate Management")}
+                            >
+                                <Text style={styles.mobileMenuItemIcon}>🎓</Text>
+
+                                <Text
+                                    style={[
+                                        styles.mobileMenuItemText,
+                                        { color: colors.text },
+                                    ]}
+                                >
+                                    Certificate Management
                                 </Text>
                             </TouchableOpacity>
 
