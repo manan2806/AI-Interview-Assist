@@ -170,7 +170,7 @@ function Home() {
                     </Link>
 
                     <a
-                        href="intent://open#Intent;scheme=aiinterviewassist;package=com.aiinterviewassist.app;S.browser_fallback_url=https%3A%2F%2Fai-interview-assist-backend.onrender.com%2Fapi%2Fdownload%2Flatest-apk;end"
+                        href="https://github.com/manan2806/AI-Interview-Assist/releases/download/v1.1.0/AI-Interview-Assist-v1.1.0.apk"
                         className="home-install-btn"
                         onClick={closeMenu}
                     >
