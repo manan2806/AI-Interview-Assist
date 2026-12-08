@@ -416,6 +416,12 @@ def get_my_certificates():
                         and existing_certificate.get("issued_at")
                         else None
                     ),
+                    "revoked_at": (
+                        existing_certificate.get("revoked_at").isoformat()
+                        if existing_certificate
+                        and isinstance(existing_certificate.get("revoked_at"), datetime)
+                        else None
+                    ),
                 }
             )
         return (

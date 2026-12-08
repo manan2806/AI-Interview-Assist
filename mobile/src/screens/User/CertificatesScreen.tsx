@@ -33,6 +33,7 @@ interface Certificate {
     performance_level?: string;
     status?: string;
     issued_at?: string | null;
+    revoked_at?: string | null;
 }
 
 const REQUIRED_SCORE = 70;
@@ -63,6 +64,8 @@ const CertificatesScreen = () => {
     const [fromDate, setFromDate] = useState("");
     const [toDate, setToDate] = useState("");
 
+    const [sortBy, setSortBy] = useState("Newest");
+
     // APPLIED FILTERS
     const [appliedFilters, setAppliedFilters] = useState({
         searchText: "",
@@ -72,6 +75,7 @@ const CertificatesScreen = () => {
         maxScore: "",
         fromDate: "",
         toDate: "",
+        sortBy: "Newest",
     });
 
     const loadCertificates = useCallback(async (refresh = false) => {
@@ -115,8 +119,8 @@ const CertificatesScreen = () => {
     }, [loadCertificates]);
 
     const filteredCertificates = useMemo(() => {
-        return certificates.filter((item) => {
-            // Search: Job Role, Interview ID, Certificate ID
+        const filtered = certificates.filter((item) => {
+            // SEARCH FILTER
             const search = appliedFilters.searchText.trim().toLowerCase();
 
             const matchesSearch =
@@ -125,7 +129,7 @@ const CertificatesScreen = () => {
                 String(item.interview_id || "").toLowerCase().includes(search) ||
                 String(item.certificate_id || "").toLowerCase().includes(search);
 
-            // Status Filter
+            // STATUS FILTER
             const isIssued =
                 item.status === "issued" && Boolean(item.certificate_id);
 
@@ -139,14 +143,14 @@ const CertificatesScreen = () => {
                 (appliedFilters.statusFilter === "Not Eligible" &&
                     !isIssued && score < REQUIRED_SCORE);
 
-            // Interview Type Filter
+            // INTERVIEW TYPE FILTER
             const matchesType =
                 appliedFilters.typeFilter === "All" ||
                 String(item.interview_type || "")
                     .toLowerCase()
                     .includes(appliedFilters.typeFilter.toLowerCase());
 
-            // Score Range
+            // SCORE FILTER
             const matchesMinScore =
                 appliedFilters.minScore === "" ||
                 score >= Number(appliedFilters.minScore);
@@ -155,7 +159,7 @@ const CertificatesScreen = () => {
                 appliedFilters.maxScore === "" ||
                 score <= Number(appliedFilters.maxScore);
 
-            // Issue Date Range
+            // DATE FILTER
             const issueDate = item.issued_at
                 ? new Date(item.issued_at).toISOString().slice(0, 10)
                 : "";
@@ -178,6 +182,32 @@ const CertificatesScreen = () => {
                 matchesToDate
             );
         });
+
+        // SORTING
+        return [...filtered].sort((a, b) => {
+            const dateA = a.issued_at
+                ? new Date(a.issued_at).getTime()
+                : 0;
+
+            const dateB = b.issued_at
+                ? new Date(b.issued_at).getTime()
+                : 0;
+
+            switch (appliedFilters.sortBy) {
+                case "Oldest":
+                    return dateA - dateB;
+
+                case "Highest Score":
+                    return Number(b.score || 0) - Number(a.score || 0);
+
+                case "Lowest Score":
+                    return Number(a.score || 0) - Number(b.score || 0);
+
+                case "Newest":
+                default:
+                    return dateB - dateA;
+            }
+        });
     }, [certificates, appliedFilters]);
 
     const issuedCertificates = useMemo(
@@ -190,24 +220,22 @@ const CertificatesScreen = () => {
         [filteredCertificates]
     );
 
-    const eligibleCertificates = useMemo(
-        () =>
-            filteredCertificates.filter(
-                (item) =>
-                    item.status !== "issued" &&
-                    Number(item.score || 0) >= REQUIRED_SCORE
-            ),
-        [filteredCertificates]
+    const eligibleCertificates = filteredCertificates.filter(
+        (item) =>
+            item.status !== "issued" &&
+            item.status !== "revoked" &&
+            Number(item.score || 0) >= REQUIRED_SCORE
     );
 
-    const notEligibleCertificates = useMemo(
-        () =>
-            filteredCertificates.filter(
-                (item) =>
-                    item.status !== "issued" &&
-                    Number(item.score || 0) < REQUIRED_SCORE
-            ),
-        [filteredCertificates]
+    const notEligibleCertificates = filteredCertificates.filter(
+        (item) =>
+            item.status !== "issued" &&
+            item.status !== "revoked" &&
+            Number(item.score || 0) < REQUIRED_SCORE
+    );
+
+    const revokedCertificates = filteredCertificates.filter(
+        (item) => item.status === "revoked"
     );
 
     const formatDate = (date?: string | null) => {
@@ -595,6 +623,7 @@ const CertificatesScreen = () => {
                                     maxScore: "",
                                     fromDate: "",
                                     toDate: "",
+                                    sortBy: "Newest",
                                 });
                             }}
                         >
@@ -633,6 +662,33 @@ const CertificatesScreen = () => {
                                             handleShareCertificate(item.certificate_id!)
                                         }
                                         downloading={downloadingId === item.certificate_id}
+                                    />
+                                ))}
+                            </View>
+                        )}
+
+                        {/* REVOKED CERTIFICATES */}
+                        {revokedCertificates.length > 0 && (
+                            <View style={styles.section}>
+                                <View style={styles.sectionHeader}>
+                                    <Text style={styles.sectionTitle}>
+                                        Revoked Certificates
+                                    </Text>
+                                    <Text style={styles.sectionCount}>
+                                        {revokedCertificates.length}
+                                    </Text>
+                                </View>
+                                {revokedCertificates.map((item) => (
+                                    <CertificateCard
+                                        key={item.certificate_id || item.interview_id}
+                                        item={item}
+                                        styles={styles}
+                                        formatDate={formatDate}
+                                        onIssue={() => { }}
+                                        issuing={false}
+                                        issued={false}
+                                        notEligible={false}
+                                        revoked={true}
                                     />
                                 ))}
                             </View>
@@ -840,6 +896,33 @@ const CertificatesScreen = () => {
                                 onChangeText={setToDate}
                             />
 
+                            {/* SORTING FILTER */}
+                            <Text style={styles.filterLabel}>Sort By</Text>
+
+                            <View style={styles.filterOptions}>
+                                {["Newest", "Oldest", "Highest Score", "Lowest Score"].map(
+                                    (item) => (
+                                        <TouchableOpacity
+                                            key={item}
+                                            style={[
+                                                styles.filterOption,
+                                                sortBy === item && styles.selectedFilterOption,
+                                            ]}
+                                            onPress={() => setSortBy(item)}
+                                        >
+                                            <Text
+                                                style={[
+                                                    styles.filterOptionText,
+                                                    sortBy === item &&
+                                                    styles.selectedFilterOptionText,
+                                                ]}
+                                            >
+                                                {item}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    )
+                                )}
+                            </View>
                         </ScrollView>
 
                         {/* ACTION BUTTONS */}
@@ -862,6 +945,7 @@ const CertificatesScreen = () => {
                                         maxScore: "",
                                         fromDate: "",
                                         toDate: "",
+                                        sortBy: "Newest",
                                     });
                                 }}
                             >
@@ -881,6 +965,7 @@ const CertificatesScreen = () => {
                                         maxScore,
                                         fromDate,
                                         toDate,
+                                        sortBy,
                                     });
                                     setFilterVisible(false);
                                 }}
@@ -949,6 +1034,7 @@ const CertificateCard = ({
     issuing,
     issued = false,
     notEligible = false,
+    revoked = false,
     onDownload = () => { },
     onShare = () => { },
     downloading = false,
@@ -960,6 +1046,7 @@ const CertificateCard = ({
     issuing: boolean;
     issued?: boolean;
     notEligible?: boolean;
+    revoked?: boolean;
     onDownload?: () => void;
     onShare?: () => void;
     downloading?: boolean;
@@ -972,6 +1059,7 @@ const CertificateCard = ({
                 styles.certificateCard,
                 issued && styles.issuedCard,
                 notEligible && styles.notEligibleCard,
+                revoked && styles.revokedCard,
             ]}
         >
             <View style={styles.cardTop}>
@@ -979,9 +1067,10 @@ const CertificateCard = ({
                     styles.certificateIcon,
                     issued && styles.issuedIcon,
                     notEligible && styles.notEligibleIcon,
+                    revoked && styles.revokedIcon,
                 ]}>
                     <Text style={styles.certificateIconText}>
-                        {issued ? "🏆" : notEligible ? "📚" : "🎓"}
+                        {revoked ? "🚫" : issued ? "🏆" : notEligible ? "📚" : "🎓"}
                     </Text>
                 </View>
 
@@ -994,27 +1083,37 @@ const CertificateCard = ({
                     </Text>
                 </View>
 
-                <View style={[
-                    styles.statusBadge,
-                    issued
-                        ? styles.issuedBadge
-                        : notEligible
-                            ? styles.notEligibleBadge
-                            : styles.eligibleBadge,
-                ]}>
-                    <Text style={[
-                        styles.statusBadgeText,
-                        issued
-                            ? styles.issuedBadgeText
-                            : notEligible
-                                ? styles.notEligibleBadgeText
-                                : styles.eligibleBadgeText,
-                    ]}>
-                        {issued
-                            ? "ISSUED"
-                            : notEligible
-                                ? "NOT ELIGIBLE"
-                                : "ELIGIBLE"}
+                <View
+                    style={[
+                        styles.statusBadge,
+                        revoked
+                            ? styles.revokedBadge
+                            : issued
+                                ? styles.issuedBadge
+                                : notEligible
+                                    ? styles.notEligibleBadge
+                                    : styles.eligibleBadge,
+                    ]}
+                >
+                    <Text
+                        style={[
+                            styles.statusBadgeText,
+                            revoked
+                                ? styles.revokedBadgeText
+                                : issued
+                                    ? styles.issuedBadgeText
+                                    : notEligible
+                                        ? styles.notEligibleBadgeText
+                                        : styles.eligibleBadgeText,
+                        ]}
+                    >
+                        {revoked
+                            ? "REVOKED"
+                            : issued
+                                ? "ISSUED"
+                                : notEligible
+                                    ? "NOT ELIGIBLE"
+                                    : "ELIGIBLE"}
                     </Text>
                 </View>
             </View>
@@ -1074,7 +1173,7 @@ const CertificateCard = ({
                 </>
             )}
 
-            {!issued && !notEligible && (
+            {!issued && !notEligible && !revoked && (
                 <TouchableOpacity
                     style={styles.issueButton}
                     onPress={onIssue}
@@ -1137,6 +1236,31 @@ const CertificateCard = ({
                         ✓ Your certificate has been successfully issued.
                     </Text>
                 </View>
+            )}
+
+            {revoked && (
+                <>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Certificate ID</Text>
+                        <Text style={styles.certificateId}>
+                            {item.certificate_id || "-"}
+                        </Text>
+                    </View>
+
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Issued On</Text>
+                        <Text style={styles.infoValue}>
+                            {formatDate(item.issued_at)}
+                        </Text>
+                    </View>
+
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Revoked On</Text>
+                        <Text style={styles.infoValue}>
+                            {formatDate(item.revoked_at)}
+                        </Text>
+                    </View>
+                </>
             )}
         </View>
     );
@@ -1220,7 +1344,7 @@ const createStyles = (colors: any, isDark: boolean) =>
             color: colors.text,
             fontSize: 13,
             fontWeight: "900",
-            marginTop: 15,
+            marginTop: 10,
             marginBottom: 9,
         },
 
@@ -1230,10 +1354,10 @@ const createStyles = (colors: any, isDark: boolean) =>
             borderColor: colors.border,
             borderRadius: 11,
             paddingHorizontal: 13,
-            paddingVertical: 12,
+            paddingVertical: 9,
             color: colors.text,
             fontSize: 13,
-            marginBottom: 10,
+            marginBottom: 4,
         },
 
         filterOptions: {
@@ -1477,6 +1601,9 @@ const createStyles = (colors: any, isDark: boolean) =>
         notEligibleCard: {
             borderColor: isDark ? "#70542D" : "#F0D5A5",
         },
+        revokedCard: {
+            borderColor: isDark ? "#713B45" : "#F0B7BF",
+        },
         cardTop: {
             flexDirection: "row",
             alignItems: "center",
@@ -1494,6 +1621,9 @@ const createStyles = (colors: any, isDark: boolean) =>
         },
         notEligibleIcon: {
             backgroundColor: isDark ? "#493A25" : "#FFF1D8",
+        },
+        revokedIcon: {
+            backgroundColor: isDark ? "#4A2933" : "#FDE7EA",
         },
         certificateIconText: {
             fontSize: 22,
@@ -1527,6 +1657,9 @@ const createStyles = (colors: any, isDark: boolean) =>
         notEligibleBadge: {
             backgroundColor: isDark ? "#493A25" : "#FFF1D8",
         },
+        revokedBadge: {
+            backgroundColor: isDark ? "#4A2933" : "#FDE7EA",
+        },
         statusBadgeText: {
             fontSize: 8,
             fontWeight: "900",
@@ -1539,6 +1672,9 @@ const createStyles = (colors: any, isDark: boolean) =>
         },
         notEligibleBadgeText: {
             color: isDark ? "#FFD28A" : "#A56812",
+        },
+        revokedBadgeText: {
+            color: isDark ? "#FFB7C0" : "#B42336",
         },
         scoreContainer: {
             flexDirection: "row",
@@ -1633,6 +1769,7 @@ const createStyles = (colors: any, isDark: boolean) =>
         pdfButtonRow: {
             flexDirection: "row",
             gap: 10,
+            marginBottom: 8,
         },
         shareButton: {
             flex: 1,
