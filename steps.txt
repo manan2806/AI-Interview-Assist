@@ -1,5 +1,18 @@
 // for generate Fresh Gmail_token run (python generate_gmail_token.py)
 
+*** Technology stack ***
+1. Backend	           = Python, Flask
+2. Database	           = MongoDB Atlas
+3. Frontend	           = React, Axios
+4. Mobile	           = React Native, Expo
+5. AI	               = Google Gemini
+6. Authentication	   = JWT, Bcrypt
+7. PDF	               = ReportLab
+8. Certificate	       = QR Code Verification
+9. Web Hosting	       = Vercel + Render
+10. Mobile Build	   = EAS
+11. Version Control	   = GitHub
+
 *** Backend ***
 ✅ STEP 1 — Project Setup + Flask Backend
 ✅ STEP 2 — MongoDB Connection
@@ -67,7 +80,7 @@
 ✅ 32. Forgot Password UI
 ✅ 33. Verified Certificates Page
 ✅ 34. Public Certificate Verification Page
-35. Final UI Polish + Testing
+✅ 35. Final UI Polish + Testing
 
 *** Mobile App Development ***
 ✅ 1. Expo React Native Project Setup
