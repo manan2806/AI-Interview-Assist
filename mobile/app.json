@@ -3,7 +3,7 @@
     "name": "AI Interview Assist",
     "slug": "ai-interview-assist",
     "scheme": "aiinterviewassist",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/ai-interview-assist-adaptive-icon.png",
     "userInterfaceStyle": "light",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.aiinterviewassist.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "permissions": [
         "REQUEST_INSTALL_PACKAGES"
       ],

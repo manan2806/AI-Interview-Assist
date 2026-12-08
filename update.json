@@ -1,8 +1,9 @@
+
 {
-    "version": "1.0.2",
-    "versionCode": 3,
-    "downloadUrl": "https://github.com/manan2806/AI-Interview-Assist/releases/download/v1.0.2/AI-Interview-Assist-v1.0.2.apk",
-    "releaseNotes": "AI Interview Assist v1.0.2 is now available. Includes Mobile Admin Update Emails and improvements.",
+    "version": "1.1.0",
+    "versionCode": 4,
+    "downloadUrl": "https://github.com/manan2806/AI-Interview-Assist/releases/download/v1.1.0/AI-Interview-Assist-v1.1.0.apk",
+    "releaseNotes": "AI Interview Assist v1.1.0 is now available. Includes certificate management improvements, revoked certificate status, PDF download and sharing, QR verification, and UI improvements.",
     "minimumVersion": "1.0.0",
     "forceUpdate": false
 }
